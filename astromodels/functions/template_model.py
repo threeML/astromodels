@@ -16,6 +16,12 @@ from scipy.interpolate import RegularGridInterpolator
 from astromodels.core.parameter import Parameter
 from astromodels.functions.function import Function1D, FunctionMeta
 from astromodels.utils import get_user_data_path
+from astromodels.utils.exceptions import (
+    IncompleteGrid,
+    InvalidTemplateModelFile,
+    MissingDataFile,
+    ValuesNotInGrid,
+)
 from astromodels.utils.file_utils import copy_if_needed
 
 log = logging.getLogger(__name__)
@@ -31,22 +37,6 @@ __all__ = [
     "TemplateModelFactory",
     "ValuesNotInGrid",
 ]
-
-
-class IncompleteGrid(RuntimeError):
-    pass
-
-
-class ValuesNotInGrid(ValueError):
-    pass
-
-
-class MissingDataFile(RuntimeError):
-    pass
-
-
-class InvalidTemplateModelFile(RuntimeError):
-    pass
 
 
 # This dictionary will keep track of the new classes already created in the current
