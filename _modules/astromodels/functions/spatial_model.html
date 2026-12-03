@@ -114,7 +114,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">astromodels.core.parameter</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">astromodels.functions.function</span><span class="w"> </span><span class="kn">import</span> <span class="n">Function3D</span><span class="p">,</span> <span class="n">FunctionMeta</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">astromodels.functions.template_model</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">GridInterpolate</span><span class="p">,</span>
     <span class="n">IncompleteGrid</span><span class="p">,</span>
     <span class="n">InvalidTemplateModelFile</span><span class="p">,</span>
     <span class="n">MissingDataFile</span><span class="p">,</span>
@@ -564,7 +563,6 @@
         <span class="p">)</span>
 
 
-<span class="c1"># class SpatialModel(with_metaclass(FunctionMeta, Function3D)):</span>
 <div class="viewcode-block" id="HaloModel">
 <a class="viewcode-back" href="../../../api/astromodels.functions.html#astromodels.functions.spatial_model.HaloModel">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">HaloModel</span><span class="p">(</span><span class="n">Function3D</span><span class="p">,</span> <span class="n">metaclass</span><span class="o">=</span><span class="n">FunctionMeta</span><span class="p">):</span>
@@ -746,10 +744,12 @@
         <span class="n">parameter_values_len</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">parameter_grid_values</span><span class="p">)</span>
 
         <span class="c1"># interpolate over the parameters</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_interpolators</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="n">RectBivariateSpline</span><span class="p">,</span> <span class="n">GridInterpolate</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_interpolators</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span>
+            <span class="n">Optional</span><span class="p">[</span><span class="n">RectBivariateSpline</span><span class="p">,</span> <span class="n">RegularGridInterpolator</span><span class="p">]</span>
+        <span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
         <span class="n">this_interpolator</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span>
-            <span class="n">UnivariateSpline</span><span class="p">,</span> <span class="n">RectBivariateSpline</span><span class="p">,</span> <span class="n">GridInterpolate</span>
+            <span class="n">UnivariateSpline</span><span class="p">,</span> <span class="n">RectBivariateSpline</span><span class="p">,</span> <span class="n">RegularGridInterpolator</span>
         <span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 
         <span class="n">indices</span> <span class="o">=</span> <span class="n">product</span><span class="p">(</span>
@@ -804,7 +804,7 @@
 
             <span class="k">else</span><span class="p">:</span>
                 <span class="c1"># In more than 2d, we can only interpolate linearly</span>
-                <span class="n">this_interpolator</span> <span class="o">=</span> <span class="n">GridInterpolate</span><span class="p">(</span>
+                <span class="n">this_interpolator</span> <span class="o">=</span> <span class="n">RegularGridInterpolator</span><span class="p">(</span>
                     <span class="nb">tuple</span><span class="p">(</span>
                         <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"&lt;f8"</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameter_grid_values</span><span class="p">]</span>
                     <span class="p">),</span>

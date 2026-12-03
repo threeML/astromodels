@@ -2,7 +2,7 @@
  "cells": [
   {
    "cell_type": "markdown",
-   "id": "1e741551",
+   "id": "6520b4b5",
    "metadata": {},
    "source": [
     "# Functions tutorial\n",
@@ -15,13 +15,13 @@
   {
    "cell_type": "code",
    "execution_count": 1,
-   "id": "98e748d2",
+   "id": "58915cef",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:49.868869Z",
-     "iopub.status.busy": "2026-11-09T06:39:49.868763Z",
-     "iopub.status.idle": "2026-11-09T06:39:52.894016Z",
-     "shell.execute_reply": "2026-11-09T06:39:52.893084Z"
+     "iopub.execute_input": "2026-12-03T05:34:28.477007Z",
+     "iopub.status.busy": "2026-12-03T05:34:28.476812Z",
+     "iopub.status.idle": "2026-12-03T05:34:30.844261Z",
+     "shell.execute_reply": "2026-12-03T05:34:30.842693Z"
     }
    },
    "outputs": [],
@@ -33,20 +33,20 @@
   {
    "cell_type": "code",
    "execution_count": 2,
-   "id": "315b01dc",
+   "id": "593810c3",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:52.897269Z",
-     "iopub.status.busy": "2026-11-09T06:39:52.896827Z",
-     "iopub.status.idle": "2026-11-09T06:39:52.904199Z",
-     "shell.execute_reply": "2026-11-09T06:39:52.903193Z"
+     "iopub.execute_input": "2026-12-03T05:34:30.846786Z",
+     "iopub.status.busy": "2026-12-03T05:34:30.846441Z",
+     "iopub.status.idle": "2026-12-03T05:34:30.855180Z",
+     "shell.execute_reply": "2026-12-03T05:34:30.854475Z"
     }
    },
    "outputs": [
     {
      "data": {
       "text/html": [
-       "<div><table id=\"table5153739088\">\n",
+       "<div><table id=\"table4371930256\">\n",
        "<thead><tr><th>name</th><th>Description</th></tr></thead>\n",
        "<tr><td>Asymm_Gaussian_on_sphere</td><td>A bidimensional Gaussian function on a sphere (in spherical coordinates) see https://en.wikipedia.org/wiki/Gaussian_function#Two-dimensional_Gaussian_function</td></tr>\n",
        "<tr><td>Band</td><td>Band model from Band et al., 1993, parametrized with the peak energy</td></tr>\n",
@@ -190,7 +190,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "1e533297",
+   "id": "90540dc1",
    "metadata": {},
    "source": [
     "If you need more info about a function, you can obtain it by using:"
@@ -199,13 +199,13 @@
   {
    "cell_type": "code",
    "execution_count": 3,
-   "id": "11717a0e",
+   "id": "21128f95",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:52.906033Z",
-     "iopub.status.busy": "2026-11-09T06:39:52.905888Z",
-     "iopub.status.idle": "2026-11-09T06:39:52.908844Z",
-     "shell.execute_reply": "2026-11-09T06:39:52.908189Z"
+     "iopub.execute_input": "2026-12-03T05:34:30.857216Z",
+     "iopub.status.busy": "2026-12-03T05:34:30.857121Z",
+     "iopub.status.idle": "2026-12-03T05:34:30.863394Z",
+     "shell.execute_reply": "2026-12-03T05:34:30.862576Z"
     }
    },
    "outputs": [
@@ -310,7 +310,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "6a700230",
+   "id": "8c8df8eb",
    "metadata": {},
    "source": [
     "Note that you don’t need to create an instance in order to call the info() method."
@@ -318,7 +318,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "f558593d",
+   "id": "149cc1a6",
    "metadata": {},
    "source": [
     "## Creating functions\n",
@@ -329,13 +329,13 @@
   {
    "cell_type": "code",
    "execution_count": 4,
-   "id": "e2d0da53",
+   "id": "4408f79b",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:52.910729Z",
-     "iopub.status.busy": "2026-11-09T06:39:52.910608Z",
-     "iopub.status.idle": "2026-11-09T06:39:52.912879Z",
-     "shell.execute_reply": "2026-11-09T06:39:52.912320Z"
+     "iopub.execute_input": "2026-12-03T05:34:30.865756Z",
+     "iopub.status.busy": "2026-12-03T05:34:30.865641Z",
+     "iopub.status.idle": "2026-12-03T05:34:30.870563Z",
+     "shell.execute_reply": "2026-12-03T05:34:30.869700Z"
     }
    },
    "outputs": [],
@@ -345,7 +345,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "f29835b5",
+   "id": "b5473249",
    "metadata": {},
    "source": [
     "or we can specify on construction specific values for the parameters:"
@@ -354,13 +354,13 @@
   {
    "cell_type": "code",
    "execution_count": 5,
-   "id": "28aecc17",
+   "id": "eb8063ec",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:52.914773Z",
-     "iopub.status.busy": "2026-11-09T06:39:52.914617Z",
-     "iopub.status.idle": "2026-11-09T06:39:52.919941Z",
-     "shell.execute_reply": "2026-11-09T06:39:52.919203Z"
+     "iopub.execute_input": "2026-12-03T05:34:30.872843Z",
+     "iopub.status.busy": "2026-12-03T05:34:30.872736Z",
+     "iopub.status.idle": "2026-12-03T05:34:30.877483Z",
+     "shell.execute_reply": "2026-12-03T05:34:30.876764Z"
     }
    },
    "outputs": [],
@@ -370,7 +370,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "1c3a5240",
+   "id": "fd4eeeb8",
    "metadata": {},
    "source": [
     "If you don’t remember the names of the parameters just call the .info() method as in powerlaw.info() as demonstrated above."
@@ -378,7 +378,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "a44df5a7",
+   "id": "0add4fb9",
    "metadata": {},
    "source": [
     "## Getting information about an instance\n",
@@ -389,13 +389,13 @@
   {
    "cell_type": "code",
    "execution_count": 6,
-   "id": "14b75f02",
+   "id": "79c9befb",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:52.921805Z",
-     "iopub.status.busy": "2026-11-09T06:39:52.921702Z",
-     "iopub.status.idle": "2026-11-09T06:39:52.927407Z",
-     "shell.execute_reply": "2026-11-09T06:39:52.926753Z"
+     "iopub.execute_input": "2026-12-03T05:34:30.879750Z",
+     "iopub.status.busy": "2026-12-03T05:34:30.879621Z",
+     "iopub.status.idle": "2026-12-03T05:34:30.884181Z",
+     "shell.execute_reply": "2026-12-03T05:34:30.883204Z"
     }
    },
    "outputs": [
@@ -529,7 +529,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "0a27382f",
+   "id": "1203a9a2",
    "metadata": {},
    "source": [
     "It is also possible to get the text-only representation by simply printing the object like this:"
@@ -538,13 +538,13 @@
   {
    "cell_type": "code",
    "execution_count": 7,
-   "id": "faf960f0",
+   "id": "edab29cc",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:52.929258Z",
-     "iopub.status.busy": "2026-11-09T06:39:52.929164Z",
-     "iopub.status.idle": "2026-11-09T06:39:52.932965Z",
-     "shell.execute_reply": "2026-11-09T06:39:52.932386Z"
+     "iopub.execute_input": "2026-12-03T05:34:30.885863Z",
+     "iopub.status.busy": "2026-12-03T05:34:30.885741Z",
+     "iopub.status.idle": "2026-12-03T05:34:30.889136Z",
+     "shell.execute_reply": "2026-12-03T05:34:30.888318Z"
     }
    },
    "outputs": [
@@ -592,7 +592,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "b8093c91",
+   "id": "b4a0e53a",
    "metadata": {},
    "source": [
     "<div class=\"alert alert-info\">\n",
@@ -605,7 +605,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "3e1b9c93",
+   "id": "d13a5900",
    "metadata": {},
    "source": [
     "## Modifying parameters\n",
@@ -616,13 +616,13 @@
   {
    "cell_type": "code",
    "execution_count": 8,
-   "id": "2c805b1c",
+   "id": "ff1fc466",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:52.934989Z",
-     "iopub.status.busy": "2026-11-09T06:39:52.934872Z",
-     "iopub.status.idle": "2026-11-09T06:39:52.944874Z",
-     "shell.execute_reply": "2026-11-09T06:39:52.944013Z"
+     "iopub.execute_input": "2026-12-03T05:34:30.890896Z",
+     "iopub.status.busy": "2026-12-03T05:34:30.890811Z",
+     "iopub.status.idle": "2026-12-03T05:34:30.895190Z",
+     "shell.execute_reply": "2026-12-03T05:34:30.894445Z"
     }
    },
    "outputs": [
@@ -686,7 +686,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "bb6dc1cf",
+   "id": "a2006f08",
    "metadata": {},
    "source": [
     "## Using physical units\n",
@@ -697,13 +697,13 @@
   {
    "cell_type": "code",
    "execution_count": 9,
-   "id": "1d167d17",
+   "id": "193412d4",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:52.946559Z",
-     "iopub.status.busy": "2026-11-09T06:39:52.946459Z",
-     "iopub.status.idle": "2026-11-09T06:39:52.951645Z",
-     "shell.execute_reply": "2026-11-09T06:39:52.950864Z"
+     "iopub.execute_input": "2026-12-03T05:34:30.897029Z",
+     "iopub.status.busy": "2026-12-03T05:34:30.896922Z",
+     "iopub.status.idle": "2026-12-03T05:34:30.903065Z",
+     "shell.execute_reply": "2026-12-03T05:34:30.902292Z"
     }
    },
    "outputs": [],
@@ -717,7 +717,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "9686c333",
+   "id": "e68d841c",
    "metadata": {},
    "source": [
     "Now we can see the units"
@@ -726,13 +726,13 @@
   {
    "cell_type": "code",
    "execution_count": 10,
-   "id": "0ba893b9",
+   "id": "c514fc8e",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:52.953429Z",
-     "iopub.status.busy": "2026-11-09T06:39:52.953334Z",
-     "iopub.status.idle": "2026-11-09T06:39:52.961163Z",
-     "shell.execute_reply": "2026-11-09T06:39:52.960473Z"
+     "iopub.execute_input": "2026-12-03T05:34:30.904736Z",
+     "iopub.status.busy": "2026-12-03T05:34:30.904655Z",
+     "iopub.status.idle": "2026-12-03T05:34:30.907855Z",
+     "shell.execute_reply": "2026-12-03T05:34:30.907344Z"
     }
    },
    "outputs": [
@@ -867,13 +867,13 @@
   {
    "cell_type": "code",
    "execution_count": 11,
-   "id": "6282ded9",
+   "id": "c7f17600",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:52.963296Z",
-     "iopub.status.busy": "2026-11-09T06:39:52.963200Z",
-     "iopub.status.idle": "2026-11-09T06:39:52.966228Z",
-     "shell.execute_reply": "2026-11-09T06:39:52.965481Z"
+     "iopub.execute_input": "2026-12-03T05:34:30.909618Z",
+     "iopub.status.busy": "2026-12-03T05:34:30.909515Z",
+     "iopub.status.idle": "2026-12-03T05:34:30.912310Z",
+     "shell.execute_reply": "2026-12-03T05:34:30.911579Z"
     }
    },
    "outputs": [
@@ -898,13 +898,13 @@
   {
    "cell_type": "code",
    "execution_count": 12,
-   "id": "58e52036",
+   "id": "78941e67",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:52.967849Z",
-     "iopub.status.busy": "2026-11-09T06:39:52.967744Z",
-     "iopub.status.idle": "2026-11-09T06:39:52.973531Z",
-     "shell.execute_reply": "2026-11-09T06:39:52.972812Z"
+     "iopub.execute_input": "2026-12-03T05:34:30.914299Z",
+     "iopub.status.busy": "2026-12-03T05:34:30.914177Z",
+     "iopub.status.idle": "2026-12-03T05:34:30.916940Z",
+     "shell.execute_reply": "2026-12-03T05:34:30.916289Z"
     }
    },
    "outputs": [
@@ -929,13 +929,13 @@
   {
    "cell_type": "code",
    "execution_count": 13,
-   "id": "e5159ebe",
+   "id": "9603ce09",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:52.975456Z",
-     "iopub.status.busy": "2026-11-09T06:39:52.975362Z",
-     "iopub.status.idle": "2026-11-09T06:39:52.979296Z",
-     "shell.execute_reply": "2026-11-09T06:39:52.978336Z"
+     "iopub.execute_input": "2026-12-03T05:34:30.919019Z",
+     "iopub.status.busy": "2026-12-03T05:34:30.918908Z",
+     "iopub.status.idle": "2026-12-03T05:34:30.922322Z",
+     "shell.execute_reply": "2026-12-03T05:34:30.921241Z"
     }
    },
    "outputs": [
@@ -968,7 +968,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "3c87192e",
+   "id": "ec10d884",
    "metadata": {},
    "source": [
     "We see that astromodels does the unit conversion for us in the background!\n",
@@ -979,13 +979,13 @@
   {
    "cell_type": "code",
    "execution_count": 14,
-   "id": "991b1064",
+   "id": "3b0f3969",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:52.981838Z",
-     "iopub.status.busy": "2026-11-09T06:39:52.981564Z",
-     "iopub.status.idle": "2026-11-09T06:39:54.947597Z",
-     "shell.execute_reply": "2026-11-09T06:39:54.946783Z"
+     "iopub.execute_input": "2026-12-03T05:34:30.924483Z",
+     "iopub.status.busy": "2026-12-03T05:34:30.924390Z",
+     "iopub.status.idle": "2026-12-03T05:34:32.564355Z",
+     "shell.execute_reply": "2026-12-03T05:34:32.563411Z"
     }
    },
    "outputs": [
@@ -993,7 +993,7 @@
      "name": "stdout",
      "output_type": "stream",
      "text": [
-      "2.42 μs ± 167 ns per loop (mean ± std. dev. of 7 runs, 100,000 loops each)\n"
+      "2 μs ± 62.2 ns per loop (mean ± std. dev. of 7 runs, 100,000 loops each)\n"
      ]
     }
    ],
@@ -1004,13 +1004,13 @@
   {
    "cell_type": "code",
    "execution_count": 15,
-   "id": "3a2935b2",
+   "id": "13ccc1a8",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:39:54.949773Z",
-     "iopub.status.busy": "2026-11-09T06:39:54.949668Z",
-     "iopub.status.idle": "2026-11-09T06:40:00.909534Z",
-     "shell.execute_reply": "2026-11-09T06:40:00.908860Z"
+     "iopub.execute_input": "2026-12-03T05:34:32.566076Z",
+     "iopub.status.busy": "2026-12-03T05:34:32.565988Z",
+     "iopub.status.idle": "2026-12-03T05:34:37.597391Z",
+     "shell.execute_reply": "2026-12-03T05:34:37.596456Z"
     }
    },
    "outputs": [
@@ -1018,7 +1018,7 @@
      "name": "stdout",
      "output_type": "stream",
      "text": [
-      "73.1 μs ± 2.86 μs per loop (mean ± std. dev. of 7 runs, 10,000 loops each)\n"
+      "62 μs ± 1.86 μs per loop (mean ± std. dev. of 7 runs, 10,000 loops each)\n"
      ]
     }
    ],
@@ -1028,7 +1028,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "3c68cc68",
+   "id": "bdde9605",
    "metadata": {},
    "source": [
     "As you can see using **astropy.units requires about 10x more than using a plain assignment**. In an interactive analysis you are unlikely to notice the difference, but if you use units in a loop or during a fit this slow-down will add up an become very noticeable. **Note that this is a feature of astropy.units, not of astromodels.**"
@@ -1036,7 +1036,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "af1a6640",
+   "id": "ffbf1a8c",
    "metadata": {},
    "source": [
     "## Composing functions\n",
@@ -1047,13 +1047,13 @@
   {
    "cell_type": "code",
    "execution_count": 16,
-   "id": "05b215a5",
+   "id": "05abbfd5",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:00.911620Z",
-     "iopub.status.busy": "2026-11-09T06:40:00.911489Z",
-     "iopub.status.idle": "2026-11-09T06:40:00.918459Z",
-     "shell.execute_reply": "2026-11-09T06:40:00.917664Z"
+     "iopub.execute_input": "2026-12-03T05:34:37.599552Z",
+     "iopub.status.busy": "2026-12-03T05:34:37.599411Z",
+     "iopub.status.idle": "2026-12-03T05:34:37.605681Z",
+     "shell.execute_reply": "2026-12-03T05:34:37.604869Z"
     }
    },
    "outputs": [
@@ -1075,7 +1075,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "62b36088",
+   "id": "29d7c0ea",
    "metadata": {},
    "source": [
     "These expressions can be as complex as needed. For example:"
@@ -1084,13 +1084,13 @@
   {
    "cell_type": "code",
    "execution_count": 17,
-   "id": "2edce16a",
+   "id": "c77e43cc",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:00.920419Z",
-     "iopub.status.busy": "2026-11-09T06:40:00.920299Z",
-     "iopub.status.idle": "2026-11-09T06:40:00.928874Z",
-     "shell.execute_reply": "2026-11-09T06:40:00.927557Z"
+     "iopub.execute_input": "2026-12-03T05:34:37.607360Z",
+     "iopub.status.busy": "2026-12-03T05:34:37.607278Z",
+     "iopub.status.idle": "2026-12-03T05:34:37.613877Z",
+     "shell.execute_reply": "2026-12-03T05:34:37.612927Z"
     }
    },
    "outputs": [
@@ -1110,7 +1110,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "d112abfa",
+   "id": "8198fb72",
    "metadata": {},
    "source": [
     "The numbers between ```{}``` enumerate the unique functions which constitute a composite function. This is useful because composite functions can be created starting from pre-existing instances of functions, in which case the same instance can be used more than once. For example:"
@@ -1119,13 +1119,13 @@
   {
    "cell_type": "code",
    "execution_count": 18,
-   "id": "12a931a4",
+   "id": "8d460727",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:00.931096Z",
-     "iopub.status.busy": "2026-11-09T06:40:00.930962Z",
-     "iopub.status.idle": "2026-11-09T06:40:00.934680Z",
-     "shell.execute_reply": "2026-11-09T06:40:00.933773Z"
+     "iopub.execute_input": "2026-12-03T05:34:37.615446Z",
+     "iopub.status.busy": "2026-12-03T05:34:37.615360Z",
+     "iopub.status.idle": "2026-12-03T05:34:37.621682Z",
+     "shell.execute_reply": "2026-12-03T05:34:37.621024Z"
     }
    },
    "outputs": [
@@ -1148,7 +1148,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "277d6378",
+   "id": "99256079",
    "metadata": {},
    "source": [
     "In this case the same instance of a power law has been used twice. Changing the value of the parameters for “a_powerlaw” will affect also the second part of the expression. Instead, by doing this:"
@@ -1157,13 +1157,13 @@
   {
    "cell_type": "code",
    "execution_count": 19,
-   "id": "0e762d90",
+   "id": "f464150b",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:00.936872Z",
-     "iopub.status.busy": "2026-11-09T06:40:00.936757Z",
-     "iopub.status.idle": "2026-11-09T06:40:00.939950Z",
-     "shell.execute_reply": "2026-11-09T06:40:00.939397Z"
+     "iopub.execute_input": "2026-12-03T05:34:37.623669Z",
+     "iopub.status.busy": "2026-12-03T05:34:37.623568Z",
+     "iopub.status.idle": "2026-12-03T05:34:37.626983Z",
+     "shell.execute_reply": "2026-12-03T05:34:37.626106Z"
     }
    },
    "outputs": [
@@ -1183,7 +1183,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "485cdbd1",
+   "id": "223b1edb",
    "metadata": {},
    "source": [
     "we will end up with two independent sets of parameters for the two power laws. The difference can be seen immediately from the number of parameters of the two composite functions:"
@@ -1192,13 +1192,13 @@
   {
    "cell_type": "code",
    "execution_count": 20,
-   "id": "b3df4528",
+   "id": "6fb14c9c",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:00.941948Z",
-     "iopub.status.busy": "2026-11-09T06:40:00.941810Z",
-     "iopub.status.idle": "2026-11-09T06:40:00.948322Z",
-     "shell.execute_reply": "2026-11-09T06:40:00.947557Z"
+     "iopub.execute_input": "2026-12-03T05:34:37.628914Z",
+     "iopub.status.busy": "2026-12-03T05:34:37.628800Z",
+     "iopub.status.idle": "2026-12-03T05:34:37.633422Z",
+     "shell.execute_reply": "2026-12-03T05:34:37.632441Z"
     }
    },
    "outputs": [
@@ -1218,7 +1218,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "e0a5eb80",
+   "id": "0abdbd6b",
    "metadata": {},
    "source": [
     "## Integrating Functions\n",
@@ -1236,13 +1236,13 @@
   {
    "cell_type": "code",
    "execution_count": 21,
-   "id": "91add147",
+   "id": "543d6d3d",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:00.950344Z",
-     "iopub.status.busy": "2026-11-09T06:40:00.950196Z",
-     "iopub.status.idle": "2026-11-09T06:40:01.008559Z",
-     "shell.execute_reply": "2026-11-09T06:40:01.007905Z"
+     "iopub.execute_input": "2026-12-03T05:34:37.635642Z",
+     "iopub.status.busy": "2026-12-03T05:34:37.635353Z",
+     "iopub.status.idle": "2026-12-03T05:34:37.679671Z",
+     "shell.execute_reply": "2026-12-03T05:34:37.678868Z"
     }
    },
    "outputs": [
@@ -1266,7 +1266,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "5824af16",
+   "id": "2e099e15",
    "metadata": {
     "lines_to_next_cell": 0
    },
@@ -1277,13 +1277,13 @@
   {
    "cell_type": "code",
    "execution_count": 22,
-   "id": "67a80055",
+   "id": "afe74540",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:01.010836Z",
-     "iopub.status.busy": "2026-11-09T06:40:01.010659Z",
-     "iopub.status.idle": "2026-11-09T06:40:01.016678Z",
-     "shell.execute_reply": "2026-11-09T06:40:01.015904Z"
+     "iopub.execute_input": "2026-12-03T05:34:37.681707Z",
+     "iopub.status.busy": "2026-12-03T05:34:37.681612Z",
+     "iopub.status.idle": "2026-12-03T05:34:37.687861Z",
+     "shell.execute_reply": "2026-12-03T05:34:37.687270Z"
     }
    },
    "outputs": [
@@ -1332,7 +1332,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "933b4339",
+   "id": "18b38c20",
    "metadata": {
     "lines_to_next_cell": 0
    },
@@ -1343,13 +1343,13 @@
   {
    "cell_type": "code",
    "execution_count": 23,
-   "id": "fec3f6ae",
+   "id": "4a1a2a98",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:01.018730Z",
-     "iopub.status.busy": "2026-11-09T06:40:01.018599Z",
-     "iopub.status.idle": "2026-11-09T06:40:01.023350Z",
-     "shell.execute_reply": "2026-11-09T06:40:01.022359Z"
+     "iopub.execute_input": "2026-12-03T05:34:37.689696Z",
+     "iopub.status.busy": "2026-12-03T05:34:37.689615Z",
+     "iopub.status.idle": "2026-12-03T05:34:37.693731Z",
+     "shell.execute_reply": "2026-12-03T05:34:37.692859Z"
     }
    },
    "outputs": [
@@ -1392,7 +1392,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "6077e782",
+   "id": "cd20a395",
    "metadata": {},
    "source": [
     "### Function2D and Function3D\n",
@@ -1405,13 +1405,13 @@
   {
    "cell_type": "code",
    "execution_count": 24,
-   "id": "c51ed78f",
+   "id": "5e75af45",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:01.025271Z",
-     "iopub.status.busy": "2026-11-09T06:40:01.025159Z",
-     "iopub.status.idle": "2026-11-09T06:40:01.027758Z",
-     "shell.execute_reply": "2026-11-09T06:40:01.027154Z"
+     "iopub.execute_input": "2026-12-03T05:34:37.695298Z",
+     "iopub.status.busy": "2026-12-03T05:34:37.695194Z",
+     "iopub.status.idle": "2026-12-03T05:34:37.700653Z",
+     "shell.execute_reply": "2026-12-03T05:34:37.699855Z"
     }
    },
    "outputs": [],
@@ -1425,7 +1425,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "7bf48289",
+   "id": "9d67e590",
    "metadata": {
     "lines_to_next_cell": 0
    },
@@ -1436,13 +1436,13 @@
   {
    "cell_type": "code",
    "execution_count": 25,
-   "id": "f82bd0f1",
+   "id": "0b0d5bf3",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:01.029614Z",
-     "iopub.status.busy": "2026-11-09T06:40:01.029504Z",
-     "iopub.status.idle": "2026-11-09T06:40:01.032158Z",
-     "shell.execute_reply": "2026-11-09T06:40:01.031487Z"
+     "iopub.execute_input": "2026-12-03T05:34:37.702270Z",
+     "iopub.status.busy": "2026-12-03T05:34:37.702196Z",
+     "iopub.status.idle": "2026-12-03T05:34:37.705140Z",
+     "shell.execute_reply": "2026-12-03T05:34:37.704082Z"
     },
     "lines_to_next_cell": 0
    },
@@ -1462,7 +1462,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "fdb0b369",
+   "id": "45ce92a2",
    "metadata": {
     "lines_to_next_cell": 0
    },
@@ -1473,13 +1473,13 @@
   {
    "cell_type": "code",
    "execution_count": 26,
-   "id": "f5ee41c6",
+   "id": "355c9c76",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:01.033670Z",
-     "iopub.status.busy": "2026-11-09T06:40:01.033571Z",
-     "iopub.status.idle": "2026-11-09T06:40:01.035956Z",
-     "shell.execute_reply": "2026-11-09T06:40:01.035424Z"
+     "iopub.execute_input": "2026-12-03T05:34:37.706966Z",
+     "iopub.status.busy": "2026-12-03T05:34:37.706864Z",
+     "iopub.status.idle": "2026-12-03T05:34:37.709492Z",
+     "shell.execute_reply": "2026-12-03T05:34:37.708678Z"
     },
     "lines_to_next_cell": 0
    },
@@ -1500,7 +1500,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "be47ca7f",
+   "id": "8d708809",
    "metadata": {},
    "source": [
     "And in case you want to perform a multidimensional integration you can use something like\n",
@@ -1510,13 +1510,13 @@
   {
    "cell_type": "code",
    "execution_count": 27,
-   "id": "00f138be",
+   "id": "cf269d03",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:01.037821Z",
-     "iopub.status.busy": "2026-11-09T06:40:01.037704Z",
-     "iopub.status.idle": "2026-11-09T06:40:02.749288Z",
-     "shell.execute_reply": "2026-11-09T06:40:02.748577Z"
+     "iopub.execute_input": "2026-12-03T05:34:37.711459Z",
+     "iopub.status.busy": "2026-12-03T05:34:37.711339Z",
+     "iopub.status.idle": "2026-12-03T05:34:39.175221Z",
+     "shell.execute_reply": "2026-12-03T05:34:39.174512Z"
     }
    },
    "outputs": [
@@ -1548,7 +1548,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "fd46e05c",
+   "id": "80a25380",
    "metadata": {},
    "source": [
     "## Creating custom functions\n",
@@ -1561,13 +1561,13 @@
   {
    "cell_type": "code",
    "execution_count": 28,
-   "id": "64a434cf",
+   "id": "8dcfbdc0",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:02.751101Z",
-     "iopub.status.busy": "2026-11-09T06:40:02.751006Z",
-     "iopub.status.idle": "2026-11-09T06:40:02.752939Z",
-     "shell.execute_reply": "2026-11-09T06:40:02.752367Z"
+     "iopub.execute_input": "2026-12-03T05:34:39.177441Z",
+     "iopub.status.busy": "2026-12-03T05:34:39.177331Z",
+     "iopub.status.idle": "2026-12-03T05:34:39.179633Z",
+     "shell.execute_reply": "2026-12-03T05:34:39.178804Z"
     }
    },
    "outputs": [],
@@ -1581,7 +1581,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "7fa94e21",
+   "id": "8382bfc8",
    "metadata": {},
    "source": [
     "```Function1D``` is the base class for 1D spectral models and ```FunctionMeta``` is a python meta type class that ensures all the needed parts of a model are in the class as well as making the class function as it should.\n",
@@ -1647,7 +1647,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "ae912846",
+   "id": "60f21f45",
    "metadata": {},
    "source": [
     "### The docstring\n",
@@ -1691,13 +1691,13 @@
   {
    "cell_type": "code",
    "execution_count": 29,
-   "id": "cccc3baf",
+   "id": "71dd250a",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:02.754764Z",
-     "iopub.status.busy": "2026-11-09T06:40:02.754686Z",
-     "iopub.status.idle": "2026-11-09T06:40:02.756602Z",
-     "shell.execute_reply": "2026-11-09T06:40:02.755964Z"
+     "iopub.execute_input": "2026-12-03T05:34:39.181479Z",
+     "iopub.status.busy": "2026-12-03T05:34:39.181367Z",
+     "iopub.status.idle": "2026-12-03T05:34:39.186663Z",
+     "shell.execute_reply": "2026-12-03T05:34:39.185802Z"
     }
    },
    "outputs": [],
@@ -1714,13 +1714,13 @@
   {
    "cell_type": "code",
    "execution_count": 30,
-   "id": "461ef9c9",
+   "id": "7d9acb04",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:02.758091Z",
-     "iopub.status.busy": "2026-11-09T06:40:02.758003Z",
-     "iopub.status.idle": "2026-11-09T06:40:02.760443Z",
-     "shell.execute_reply": "2026-11-09T06:40:02.759780Z"
+     "iopub.execute_input": "2026-12-03T05:34:39.188127Z",
+     "iopub.status.busy": "2026-12-03T05:34:39.188044Z",
+     "iopub.status.idle": "2026-12-03T05:34:39.190967Z",
+     "shell.execute_reply": "2026-12-03T05:34:39.190211Z"
     }
    },
    "outputs": [
@@ -1741,7 +1741,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "408270a8",
+   "id": "5642a97a",
    "metadata": {},
    "source": [
     "Now we will define a astromodels function that will handle both the unit and non-unit call."
@@ -1750,13 +1750,13 @@
   {
    "cell_type": "code",
    "execution_count": 31,
-   "id": "bd475b05",
+   "id": "70c1de6b",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:02.762110Z",
-     "iopub.status.busy": "2026-11-09T06:40:02.762029Z",
-     "iopub.status.idle": "2026-11-09T06:40:02.771780Z",
-     "shell.execute_reply": "2026-11-09T06:40:02.771083Z"
+     "iopub.execute_input": "2026-12-03T05:34:39.192551Z",
+     "iopub.status.busy": "2026-12-03T05:34:39.192460Z",
+     "iopub.status.idle": "2026-12-03T05:34:39.198745Z",
+     "shell.execute_reply": "2026-12-03T05:34:39.198144Z"
     }
    },
    "outputs": [],
@@ -1814,7 +1814,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "2f55ab0c",
+   "id": "4d86319f",
    "metadata": {},
    "source": [
     "We can check the unit and non-unit call by making a point source and evaluating it"
@@ -1823,13 +1823,13 @@
   {
    "cell_type": "code",
    "execution_count": 32,
-   "id": "800b17d7",
+   "id": "b1a87395",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:02.773625Z",
-     "iopub.status.busy": "2026-11-09T06:40:02.773542Z",
-     "iopub.status.idle": "2026-11-09T06:40:03.811682Z",
-     "shell.execute_reply": "2026-11-09T06:40:03.810645Z"
+     "iopub.execute_input": "2026-12-03T05:34:39.200414Z",
+     "iopub.status.busy": "2026-12-03T05:34:39.200326Z",
+     "iopub.status.idle": "2026-12-03T05:34:39.904161Z",
+     "shell.execute_reply": "2026-12-03T05:34:39.903288Z"
     },
     "lines_to_next_cell": 2
    },
@@ -1868,7 +1868,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "9111f319",
+   "id": "e4de80e9",
    "metadata": {
     "lines_to_next_cell": 2
    },
@@ -1884,13 +1884,13 @@
   {
    "cell_type": "code",
    "execution_count": 33,
-   "id": "63e5e70f",
+   "id": "01fff4b8",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:03.813655Z",
-     "iopub.status.busy": "2026-11-09T06:40:03.813526Z",
-     "iopub.status.idle": "2026-11-09T06:40:03.817810Z",
-     "shell.execute_reply": "2026-11-09T06:40:03.817054Z"
+     "iopub.execute_input": "2026-12-03T05:34:39.906010Z",
+     "iopub.status.busy": "2026-12-03T05:34:39.905911Z",
+     "iopub.status.idle": "2026-12-03T05:34:39.909856Z",
+     "shell.execute_reply": "2026-12-03T05:34:39.909024Z"
     },
     "lines_to_next_cell": 2
    },
@@ -1944,7 +1944,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "c0ccbd1b",
+   "id": "ce6ff158",
    "metadata": {},
    "source": [
     "We have added a text parameter called switch and specified the allowed values that it can take on. We can of course allow it to take on any value. Additionally, we have specified a function to call whenever we change the value. This allows use to do things like read in a table from a dictionary or load a file, etc. Properties can be set in the constructor of a function. They behave just like parameters except that they do not participate in the function call. Thus, their state is saved whenever you serialize the model to disk."
@@ -1953,13 +1953,13 @@
   {
    "cell_type": "code",
    "execution_count": 34,
-   "id": "175f1a2a",
+   "id": "8ba00f78",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:03.819521Z",
-     "iopub.status.busy": "2026-11-09T06:40:03.819391Z",
-     "iopub.status.idle": "2026-11-09T06:40:03.822244Z",
-     "shell.execute_reply": "2026-11-09T06:40:03.821550Z"
+     "iopub.execute_input": "2026-12-03T05:34:39.911631Z",
+     "iopub.status.busy": "2026-12-03T05:34:39.911520Z",
+     "iopub.status.idle": "2026-12-03T05:34:39.913954Z",
+     "shell.execute_reply": "2026-12-03T05:34:39.913300Z"
     },
     "lines_to_next_cell": 2
    },
@@ -1983,7 +1983,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "93e58c9a",
+   "id": "3c462506",
    "metadata": {
     "lines_to_next_cell": 2
    },
@@ -1998,13 +1998,13 @@
   {
    "cell_type": "code",
    "execution_count": 35,
-   "id": "342a5d92",
+   "id": "da7ce971",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:03.824430Z",
-     "iopub.status.busy": "2026-11-09T06:40:03.824280Z",
-     "iopub.status.idle": "2026-11-09T06:40:03.830625Z",
-     "shell.execute_reply": "2026-11-09T06:40:03.830049Z"
+     "iopub.execute_input": "2026-12-03T05:34:39.915950Z",
+     "iopub.status.busy": "2026-12-03T05:34:39.915843Z",
+     "iopub.status.idle": "2026-12-03T05:34:39.921182Z",
+     "shell.execute_reply": "2026-12-03T05:34:39.920424Z"
     }
    },
    "outputs": [],
@@ -2067,7 +2067,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "ef5c9294",
+   "id": "246b9152",
    "metadata": {},
    "source": [
     "With this function, whenever we set the linked_function property to another astromodels function, its call will return that function redshifted."
@@ -2076,13 +2076,13 @@
   {
    "cell_type": "code",
    "execution_count": 36,
-   "id": "de1b7216",
+   "id": "8a3f498b",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-11-09T06:40:03.833708Z",
-     "iopub.status.busy": "2026-11-09T06:40:03.833560Z",
-     "iopub.status.idle": "2026-11-09T06:40:03.944228Z",
-     "shell.execute_reply": "2026-11-09T06:40:03.943376Z"
+     "iopub.execute_input": "2026-12-03T05:34:39.922837Z",
+     "iopub.status.busy": "2026-12-03T05:34:39.922742Z",
+     "iopub.status.idle": "2026-12-03T05:34:39.993080Z",
+     "shell.execute_reply": "2026-12-03T05:34:39.992208Z"
     },
     "lines_to_next_cell": 2
    },
@@ -2109,7 +2109,7 @@
   },
   {
    "cell_type": "markdown",
-   "id": "fc06e4ad",
+   "id": "ddc80beb",
    "metadata": {},
    "source": [
     "We have added a lot of syntax sugar to make it easier for users to handle the function, but every function in astromodels has the members ```f.link_external_function(func, 'internal_name')```  and ```f.unlink_external_function('internal_name')```. You can link as many functions as needed and they are accessed via an internal dictionary ```self._external_functions```. As long as all functions used are part of the model, all the linking is saved when a model is saved to disk allowing you to restore all the complexity you built."

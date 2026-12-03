@@ -91,21 +91,20 @@
            <div itemprop="articleBody">
              
   <h1>Source code for astromodels.functions.template_model</h1><div class="highlight"><pre>
-<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">gc</span>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">gc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">astropy.io.fits</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">fits</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">astropy.units</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">u</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">scipy.interpolate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astropy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">fits</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.interpolate</span><span class="w"> </span><span class="kn">import</span> <span class="n">RegularGridInterpolator</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">astromodels.core.parameter</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">astromodels.functions.function</span><span class="w"> </span><span class="kn">import</span> <span class="n">Function1D</span><span class="p">,</span> <span class="n">FunctionMeta</span>
@@ -120,10 +119,10 @@
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"IncompleteGrid"</span><span class="p">,</span>
-    <span class="s2">"ValuesNotInGrid"</span><span class="p">,</span>
     <span class="s2">"MissingDataFile"</span><span class="p">,</span>
-    <span class="s2">"TemplateModelFactory"</span><span class="p">,</span>
     <span class="s2">"TemplateModel"</span><span class="p">,</span>
+    <span class="s2">"TemplateModelFactory"</span><span class="p">,</span>
+    <span class="s2">"ValuesNotInGrid"</span><span class="p">,</span>
 <span class="p">]</span>
 
 
@@ -158,15 +157,6 @@
 <span class="c1"># This dictionary will keep track of the new classes already created in the current</span>
 <span class="c1"># session</span>
 <span class="n">_classes_cache</span> <span class="o">=</span> <span class="p">{}</span>
-
-
-<span class="k">class</span><span class="w"> </span><span class="nc">GridInterpolate</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span> <span class="o">=</span> <span class="n">grid</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">scipy</span><span class="o">.</span><span class="n">interpolate</span><span class="o">.</span><span class="n">interpn</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_grid</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_values</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">UnivariateSpline</span><span class="p">:</span>
@@ -243,7 +233,7 @@
 
         <span class="c1"># We create a dictionary which will contain the grid for each parameter</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">_parameters_grids</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_parameters_grids</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 
         <span class="k">for</span> <span class="n">parameter_name</span> <span class="ow">in</span> <span class="n">names_of_parameters</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_parameters_grids</span><span class="p">[</span><span class="n">parameter_name</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
@@ -323,21 +313,6 @@
 
             <span class="n">log</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"grid shape actual: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_data_frame</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-            <span class="c1"># This is the first data set, create the data frame</span>
-
-            <span class="c1"># Create the multi-index</span>
-
-            <span class="c1"># self._multi_index = pd.MultiIndex.from_product(</span>
-            <span class="c1">#     list(self._parameters_grids.values()),</span>
-            <span class="c1">#     names=list(self._parameters_grids.keys()),</span>
-            <span class="c1"># )</span>
-
-            <span class="c1"># # Pre-fill the data matrix with nans, so we will know if some elements</span>
-            <span class="c1"># have not been filled</span>
-
-            <span class="c1"># self._data_frame = pd.DataFrame(index=self._multi_index,</span>
-            <span class="c1">#                                 columns=self._energies)</span>
-
         <span class="c1"># Make sure we have all parameters and order the values in the same way as the</span>
         <span class="c1"># dictionary</span>
 
@@ -356,7 +331,7 @@
         <span class="c1"># If the user did not specify one of the parameters, then the parameters_values</span>
         <span class="c1"># array will contain nan</span>
 
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">parameter_idx</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_parameters_grids</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">parameter_idx</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_parameters_grids</span><span class="p">):</span>
             <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"You didn't specify all parameters' values."</span><span class="p">)</span>
 
             <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">()</span>
@@ -378,10 +353,9 @@
 
         <span class="c1"># Now let's check for valid inputs</span>
 
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_energies</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">differential_fluxes</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_energies</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">differential_fluxes</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
             <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-                <span class="s2">"Differential fluxes and energies must have "</span>
-                <span class="s2">"the same number of elements"</span>
+                <span class="s2">"Differential fluxes and energies must have the same number of elements"</span>
             <span class="p">)</span>
 
             <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">()</span>
@@ -405,7 +379,7 @@
             <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
                 <span class="s2">"You have zeros in the differential flux. Since the interpolation"</span>
                 <span class="s2">" happens in the log space, this cannot be accepted."</span>
-                <span class="s2">"We will substitute zeros with </span><span class="si">%g</span><span class="s2">"</span> <span class="o">%</span> <span class="n">_TINY_</span>
+                <span class="sa">f</span><span class="s2">"We will substitute zeros with </span><span class="si">{</span><span class="n">_TINY_</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
 
             <span class="n">idx</span> <span class="o">=</span> <span class="n">differential_fluxes</span> <span class="o">==</span> <span class="mi">0</span>  <span class="c1"># type: np.ndarray</span>
@@ -447,8 +421,8 @@
 
                 <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
                     <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-                        <span class="s2">"The file </span><span class="si">%s</span><span class="s2"> already exists and cannot be removed (maybe you do"</span>
-                        <span class="s2">"not have permissions to do so?). "</span> <span class="o">%</span> <span class="n">filename_sanitized</span>
+                        <span class="sa">f</span><span class="s2">"The file </span><span class="si">{</span><span class="n">filename_sanitized</span><span class="si">}</span><span class="s2"> already exists and cannot be "</span>
+                        <span class="s2">"removed (maybe you do not have permissions to do so?). "</span>
                     <span class="p">)</span>
 
                     <span class="k">raise</span> <span class="ne">OSError</span><span class="p">(</span>
@@ -458,8 +432,8 @@
 
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-                    <span class="s2">"The file </span><span class="si">%s</span><span class="s2"> already exists! You cannot call two different "</span>
-                    <span class="s2">"template models with the same name"</span> <span class="o">%</span> <span class="n">filename_sanitized</span>
+                    <span class="sa">f</span><span class="s2">"The file </span><span class="si">{</span><span class="n">filename_sanitized</span><span class="si">}</span><span class="s2"> already exists! You cannot call two"</span>
+                    <span class="s2">"different template models with the same name"</span>
                 <span class="p">)</span>
 
                 <span class="k">raise</span> <span class="ne">OSError</span><span class="p">(</span>
@@ -483,16 +457,6 @@
         <span class="n">template_file</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">filename_sanitized</span><span class="p">)</span></div>
 </div>
 
-
-
-<span class="c1"># This adds a method to a class at runtime</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">add_method</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">name</span> <span class="o">=</span> <span class="n">method</span><span class="o">.</span><span class="vm">__name__</span>
-
-    <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">RectBivariateSplineWrapper</span><span class="p">:</span>
@@ -572,7 +536,7 @@
 
             <span class="n">grid</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"grid"</span><span class="p">][()]</span>
 
-            <span class="n">parameters</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>
+            <span class="n">parameters</span> <span class="o">=</span> <span class="p">{}</span>
 
             <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">parameter_order</span><span class="p">:</span>
                 <span class="n">parameters</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"parameters"</span><span class="p">][</span><span class="n">k</span><span class="p">][()]</span>
@@ -623,9 +587,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_custom_init_</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">model_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-        <span class="n">other_name</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">other_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">log_interp</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="p">):</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Custom initialization for this model.</span>
 
 <span class="sd">        :param model_name: the name of the model, corresponding to the</span>
@@ -633,6 +597,9 @@
 <span class="sd">        :param other_name: (optional) the name to be used as name of the</span>
 <span class="sd">            model when used in astromodels. If None (default), use the</span>
 <span class="sd">            same name as model_name</span>
+<span class="sd">        :param log_interp: (optional)  wether the model gets interpolated on a log</span>
+<span class="sd">            or linear scale - default is log.</span>
+
 <span class="sd">        :return: none</span>
 <span class="sd">        """</span>
 
@@ -661,10 +628,10 @@
         <span class="k">try</span><span class="p">:</span>
             <span class="n">template_file</span><span class="p">:</span> <span class="n">TemplateFile</span> <span class="o">=</span> <span class="n">TemplateFile</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="n">filename_sanitized</span><span class="p">)</span>
 
-        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="n">InvalidTemplateModelFile</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">InvalidTemplateModelFile</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">_parameters_grids</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_parameters_grids</span> <span class="o">=</span> <span class="p">{}</span>
 
         <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">template_file</span><span class="o">.</span><span class="n">parameter_order</span><span class="p">:</span>
             <span class="k">try</span><span class="p">:</span>
@@ -679,7 +646,7 @@
 
                 <span class="n">k</span> <span class="o">=</span> <span class="n">key</span>
 
-            <span class="n">log</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"reading parameter </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"reading parameter </span><span class="si">{</span><span class="n">k</span><span class="si">!s}</span><span class="s2">"</span><span class="p">)</span>
 
             <span class="bp">self</span><span class="o">.</span><span class="n">_parameters_grids</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">k</span><span class="p">)]</span> <span class="o">=</span> <span class="n">template_file</span><span class="o">.</span><span class="n">parameters</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
 
@@ -696,7 +663,7 @@
 
         <span class="c1"># Make the dictionary of parameters</span>
 
-        <span class="n">function_definition</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>
+        <span class="n">function_definition</span> <span class="o">=</span> <span class="p">{}</span>
 
         <span class="n">function_definition</span><span class="p">[</span><span class="s2">"description"</span><span class="p">]</span> <span class="o">=</span> <span class="n">description</span>
 
@@ -704,7 +671,7 @@
 
         <span class="c1"># Now build the parameters according to the content of the parameter grid</span>
 
-        <span class="n">parameters</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>
+        <span class="n">parameters</span> <span class="o">=</span> <span class="p">{}</span>
 
         <span class="n">parameters</span><span class="p">[</span><span class="s2">"K"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Parameter</span><span class="p">(</span><span class="s2">"K"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
         <span class="n">parameters</span><span class="p">[</span><span class="s2">"scale"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Parameter</span><span class="p">(</span><span class="s2">"scale"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
@@ -724,9 +691,7 @@
             <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">function_definition</span><span class="p">,</span> <span class="n">parameters</span><span class="p">)</span>
 
         <span class="k">else</span><span class="p">:</span>
-            <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
-                <span class="n">other_name</span><span class="p">,</span> <span class="n">function_definition</span><span class="p">,</span> <span class="n">parameters</span>
-            <span class="p">)</span>
+            <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">other_name</span><span class="p">,</span> <span class="n">function_definition</span><span class="p">,</span> <span class="n">parameters</span><span class="p">)</span>
 
         <span class="c1"># Finally prepare the interpolators</span>
 
@@ -745,15 +710,16 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_prepare_interpolators</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">log_interp</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">data_frame</span><span class="p">):</span>
         <span class="c1"># Figure out the shape of the data matrices</span>
         <span class="n">data_shape</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_parameters_grids</span><span class="o">.</span><span class="n">values</span><span class="p">())]</span>
+        <span class="n">data_shape</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_energies</span><span class="p">))</span>
 
-        <span class="k">def</span><span class="w"> </span><span class="nf">_construct_element</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">_construct_element</span><span class="p">():</span>
             <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">RuntimeWarning</span><span class="p">)</span>
 
                 <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="nb">all</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
                     <span class="k">if</span> <span class="n">log_interp</span><span class="p">:</span>
                         <span class="n">this_data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-                            <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">data_frame</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">i</span><span class="p">])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">*</span><span class="n">data_shape</span><span class="p">),</span>
+                            <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">data_frame</span><span class="p">[</span><span class="o">...</span><span class="p">])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">*</span><span class="n">data_shape</span><span class="p">),</span>
                             <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span>
                         <span class="p">)</span>
 
@@ -762,7 +728,7 @@
                     <span class="k">else</span><span class="p">:</span>
                         <span class="c1"># work in linear space</span>
                         <span class="n">this_data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-                            <span class="n">data_frame</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">*</span><span class="n">data_shape</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span>
+                            <span class="n">data_frame</span><span class="p">[</span><span class="o">...</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">*</span><span class="n">data_shape</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span>
                         <span class="p">)</span>
 
                         <span class="bp">self</span><span class="o">.</span><span class="n">_is_log10</span> <span class="o">=</span> <span class="kc">False</span>
@@ -816,7 +782,7 @@
                     <span class="k">else</span><span class="p">:</span>
                         <span class="c1"># In more than 2d we can only use linear interpolation</span>
 
-                        <span class="n">this_interpolator</span> <span class="o">=</span> <span class="n">GridInterpolate</span><span class="p">(</span>
+                        <span class="n">this_interpolator</span> <span class="o">=</span> <span class="n">RegularGridInterpolator</span><span class="p">(</span>
                             <span class="nb">tuple</span><span class="p">(</span>
                                 <span class="p">[</span>
                                     <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"&lt;f8"</span><span class="p">)</span>
@@ -828,9 +794,7 @@
 
                     <span class="k">return</span> <span class="n">this_interpolator</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">_interpolators</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">_construct_element</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_energies</span><span class="p">))</span>
-        <span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_interpolators</span> <span class="o">=</span> <span class="n">_construct_element</span><span class="p">()</span>
 
         <span class="c1"># clear the data</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_data_frame</span> <span class="o">=</span> <span class="kc">None</span>
@@ -877,10 +841,7 @@
         <span class="c1"># note that if these are not logged, then the name is superflous</span>
 
         <span class="n">log_interpolations</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-            <span class="p">[</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_interpolators</span><span class="p">[</span><span class="n">i</span><span class="p">](</span><span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">parameters_values</span><span class="p">))</span>
-                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_energies</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-            <span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_interpolators</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">parameters_values</span><span class="p">))</span>
         <span class="p">)</span>
 
         <span class="c1"># Now interpolate the interpolations to get the flux at the requested energies</span>
@@ -888,14 +849,21 @@
         <span class="c1"># NOTE: the variable "interpolations" contains already the log10 of the values,</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_log10</span><span class="p">:</span>
-            <span class="n">interpolator</span> <span class="o">=</span> <span class="n">UnivariateSpline</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">e_tilde</span><span class="p">),</span> <span class="n">log_interpolations</span><span class="p">)</span>
-
-            <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">power</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">interpolator</span><span class="p">(</span><span class="n">log_energies</span><span class="p">))</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">power</span><span class="p">(</span>
+                <span class="mf">10.0</span><span class="p">,</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span>
+                    <span class="n">log_energies</span><span class="p">,</span>
+                    <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">e_tilde</span><span class="p">),</span>
+                    <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">log_interpolations</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">shape</span><span class="p">(</span><span class="n">e_tilde</span><span class="p">)),</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
 
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">interpolator</span> <span class="o">=</span> <span class="n">UnivariateSpline</span><span class="p">(</span><span class="n">e_tilde</span><span class="p">,</span> <span class="n">log_interpolations</span><span class="p">)</span>
-
-            <span class="n">values</span> <span class="o">=</span> <span class="n">interpolator</span><span class="p">(</span><span class="n">log_energies</span><span class="p">)</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span>
+                <span class="n">log_energies</span><span class="p">,</span>
+                <span class="n">e_tilde</span><span class="p">,</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">log_interpolations</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">shape</span><span class="p">(</span><span class="n">e_tilde</span><span class="p">)),</span>
+            <span class="p">)</span>
 
         <span class="c1"># The division by scale results from the differential:</span>
         <span class="c1"># E = e * scale</span>
@@ -1087,8 +1055,8 @@
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">filename_sanitized</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
         <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-            <span class="s2">"The data file </span><span class="si">%s</span><span class="s2"> does not exists. Did you use the "</span>
-            <span class="s2">"TemplateFactory?"</span> <span class="o">%</span> <span class="p">(</span><span class="n">filename_sanitized</span><span class="p">)</span>
+            <span class="sa">f</span><span class="s2">"The data file </span><span class="si">{</span><span class="n">filename_sanitized</span><span class="si">}</span><span class="s2"> does not exists. Did you use the "</span>
+            <span class="s2">"TemplateFactory?"</span>
         <span class="p">)</span>
 
         <span class="k">raise</span> <span class="n">MissingDataFile</span><span class="p">()</span>
@@ -1096,7 +1064,7 @@
     <span class="k">with</span> <span class="n">HDFStore</span><span class="p">(</span><span class="n">filename_sanitized</span><span class="p">)</span> <span class="k">as</span> <span class="n">store</span><span class="p">:</span>
         <span class="n">data_frame</span> <span class="o">=</span> <span class="n">store</span><span class="p">[</span><span class="s2">"data_frame"</span><span class="p">]</span>
 
-        <span class="n">parameters_grids</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>
+        <span class="n">parameters_grids</span> <span class="o">=</span> <span class="p">{}</span>
 
         <span class="n">processed_parameters</span> <span class="o">=</span> <span class="mi">0</span>
 
@@ -1112,7 +1080,7 @@
                 <span class="n">this_parameter_number</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">tokens</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
                 <span class="n">this_parameter_name</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">tokens</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
 
-                <span class="k">if</span> <span class="ow">not</span> <span class="n">this_parameter_number</span> <span class="o">==</span> <span class="n">processed_parameters</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">this_parameter_number</span> <span class="o">!=</span> <span class="n">processed_parameters</span><span class="p">:</span>
                     <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Parameters out of order!"</span><span class="p">)</span>
 
                     <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">()</span>
@@ -1148,7 +1116,7 @@
 
         <span class="c1"># Make the dictionary of parameters</span>
 
-        <span class="n">function_definition</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>
+        <span class="n">function_definition</span> <span class="o">=</span> <span class="p">{}</span>
 
         <span class="n">function_definition</span><span class="p">[</span><span class="s2">"description"</span><span class="p">]</span> <span class="o">=</span> <span class="n">description</span>
 
