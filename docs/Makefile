@@ -27,7 +27,7 @@ export MKL_NUM_THREADS := 1
 export NUMEXPR_NUM_THREADS := 1
 export MPLBACKEND := Agg
 
-.PHONY: docs check venv notebooks gallery api html clean
+.PHONY: docs check venv notebooks gallery api html clean sphinx
 
 docs: html
 
@@ -74,15 +74,23 @@ api: venv
 
 # Build the Sphinx documentation.
 html: gallery api
-	cd "$(ROOT)" && env -u GITHUB_TOKEN $(RUN) \
-		sphinx-build $(SPHINXOPTS) -E -a -b html \
-		-D nbsphinx_execute=never "$(DOCS)" "$(HTML)"
-	@test -f "$(HTML)/index.html"
-	@echo ""
-	@echo "Documentation built successfully:"
-	@echo "$(HTML)/index.html"
-	@echo "file://$(HTML)/index.html"
+	$(MAKE) -f "$(DOCS)/Makefile" sphinx
 
+sphinx:
+	cd "$(ROOT)" && env -u GITHUB_TOKEN $(RUN) \
+		sphinx-build $(SPHINXOPTS) \
+		-E -a -b html \
+		-D nbsphinx_execute=never "$(DOCS)" "$(HTML)"
+	@echo ""
+	@echo "Documentation: file://$(HTML)/index.html"
 # Remove the virtual environment and HTML build.
 clean:
 	rm -rf "$(VENV)" "$(DOCS)/_build"
+	.PHONY: clean-generated
+
+clean-generated:
+	find "$(NOTEBOOKS)" -maxdepth 1 -name '*.ipynb' -delete
+	find "$(API)" -maxdepth 1 -name 'astromodels*.rst' -delete
+	rm -f "$(API)/modules.rst"
+	rm -rf "$(DOCS)/_build"
+
