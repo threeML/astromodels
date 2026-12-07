@@ -68,7 +68,9 @@ gallery: notebooks
 # Generate API documentation stubs.
 api: venv
 	mkdir -p "$(API)"
-	cd "$(ROOT)" && $(RUN) sphinx-apidoc -f -o "$(API)" astromodels
+	rm -f "$(API)/modules.rst"
+	cd "$(ROOT)" && $(RUN) sphinx-apidoc \
+		-f -T -o "$(API)" astromodels
 
 # Build the Sphinx documentation.
 html: gallery api
