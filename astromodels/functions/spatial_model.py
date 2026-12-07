@@ -190,7 +190,8 @@ class ModelFactory:
 
         :param fits_file: FITS file with 3D mapcube
         :param ihdu: Path to primary HDU, defaults to 0
-        :raises IncompleteGrid: Check if the grid is not filled with strange values
+        :raises astromodels.functions.template_model.IncompleteGrid:
+            If a grid has not been defined for every parameter.
         :raises RuntimeError: Checks that a FITS file was provided
         :raises AssertionError: Ensure we have the right number of parameters as
             provided in the define_parameter_grid method
