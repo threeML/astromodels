@@ -1138,8 +1138,9 @@ class Function(Node):
         parameters, explicitly provided as part of the parameter_specification
         keywords.
 
-        :param *args: :param **parameter_specification:
-        :return:
+        :param args: positional coordinates
+        :param parameter_specification: parameter names and values
+        :return: evaluated function values
         """
 
         # Set the parameters to the provided values

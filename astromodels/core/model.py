@@ -641,7 +641,7 @@ class Model(Node):
     def display(self, complete: bool = False) -> None:
         """Display information about the point source.
 
-        :param complete : if True, displays also information on fixed
+        :param complete: if True, displays also information on fixed
             parameters
         :return: (none)
         """

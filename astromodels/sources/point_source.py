@@ -27,13 +27,13 @@ class PointSource(Source, Node):
     """A point source. You can instance this class in many ways.
 
     - with Equatorial position and a function as spectrum (the component will be
-    automatically called 'main')::
+      automatically called 'main')::
 
         >>> from astromodels import *
         >>> point_source = PointSource('my_source', 125.6, -75.3, Powerlaw())
 
     - with Galactic position and a function as spectrum (the component will be
-    automatically called 'main')::
+      automatically called 'main')::
 
         >>> point_source = PointSource(
                     'my_source', l=15.67, b=80.75, spectral_shape=Powerlaw()

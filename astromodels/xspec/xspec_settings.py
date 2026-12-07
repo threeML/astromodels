@@ -7,7 +7,7 @@ def xspec_abund(command_string=None):
 
     http://heasarc.nasa.gov/xanadu/xspec/manual/XSabund.html
 
-    :param command_string : the command string. If None, returns the
+    :param command_string: the command string. If None, returns the
         current settings, otherwise set to the provided settings
     :return: Either none or the current setting
     """
@@ -61,7 +61,7 @@ def xspec_xsect(command_string=None):
 
     http://heasarc.nasa.gov/xanadu/xspec/manual/XSxsect.html
 
-    :param command_string : the command string. If None, returns the
+    :param command_string: the command string. If None, returns the
         current settings, otherwise set to the provided settings
     :return: Either none or the current setting
     """

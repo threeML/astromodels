@@ -101,7 +101,7 @@ def accept_quantity(input_type=float, allow_none=False):
     This is to give a way to avoid the huge bottleneck that are astropy.units.
 
     :param input_type: the expected type for the input (float, int)
-    :param allow_none : whether to allow or not the passage of None as
+    :param allow_none: whether to allow or not the passage of None as
         argument (default: False)
     :return: a decorator for the particular type
     """
@@ -1150,9 +1150,9 @@ class Parameter(ParameterBase):
         minimum and maximum.
 
         NOTE: if the current minimum and maximum are not defined, the default bounds for
-            the prior class will be used.
+        the prior class will be used.
 
-        :param prior_class : the class to be used as prior (either Log_uniform_prior or
+        :param prior_class: the class to be used as prior (either Log_uniform_prior or
             Uniform_prior, or a class which
             provide a lower_bound and an upper_bound properties)
         :return: (none)
