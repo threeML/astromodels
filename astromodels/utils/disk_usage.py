@@ -1,14 +1,16 @@
-__author__ = "Giampaolo Rodola <g.rodola [AT] gmail [DOT] com>"
 """Return disk usage statistics about the given path as a (total, used, free)
 namedtuple.
 
 Values are expressed in bytes.
 """
-# Author: Giampaolo Rodola' <g.rodola [AT] gmail [DOT] com>
-# License: MIT
 
 import collections
 import os
+
+__author__ = "Giampaolo Rodola <g.rodola [AT] gmail [DOT] com>"
+# Author: Giampaolo Rodola' <g.rodola [AT] gmail [DOT] com>
+# License: MIT
+
 
 _ntuple_diskusage = collections.namedtuple("usage", "total used free")
 
