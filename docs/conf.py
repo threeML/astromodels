@@ -312,5 +312,26 @@ release = "latest"
 print("Done.")
 
 
+def render_model_definition(app, what, name, obj, options, lines):
+    """Render model YAML as YAML rather than reStructuredText."""
+    if what != "class":
+        return
+
+    from textwrap import dedent
+
+    from astromodels.functions.function import FunctionMeta
+
+    if not isinstance(obj, FunctionMeta) or not obj.__doc__:
+        return
+
+    definition = dedent(obj.__doc__).strip()
+    lines[:] = [".. code-block:: yaml", ""]
+    lines.extend(f"    {line}" if line else "" for line in definition.splitlines())
+    lines.append("")
+
+
 def setup(app):
     app.connect("builder-inited", run_apidoc)
+    app.connect(
+        "autodoc-process-docstring", render_model_definition, priority=1000
+    )
