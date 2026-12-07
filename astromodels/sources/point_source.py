@@ -1,5 +1,4 @@
 import logging
-
 from typing import Optional
 
 import astropy.units as u
@@ -15,7 +14,6 @@ from astromodels.core.tree import Node
 from astromodels.core.units import get_units
 from astromodels.functions.function import Function1D
 from astromodels.sources.source import Source, SourceType
-
 from astromodels.utils.pretty_list import dict_to_list
 
 __author__ = "giacomov"
@@ -91,7 +89,6 @@ class PointSource(Source, Node):
             ^ (l is not None and b is not None)
             ^ (sky_position is not None)
         ):
-
             log.error(
                 "You have to provide one and only one specification for the position"
             )
@@ -101,18 +98,14 @@ class PointSource(Source, Node):
         # Gather the position
 
         if not isinstance(sky_position, SkyDirection):
-
             if (ra is not None) and (dec is not None):
-
                 # Check that ra and dec are actually numbers
 
                 try:
-
                     ra = float(ra)
                     dec = float(dec)
 
                 except (TypeError, ValueError):
-
                     log.error(
                         "RA and Dec must be numbers. If you are confused by this "
                         "message, you are likely using the constructor in the wrong "
@@ -124,7 +117,6 @@ class PointSource(Source, Node):
                 sky_position = SkyDirection(ra=ra, dec=dec)
 
             else:
-
                 sky_position = SkyDirection(l=l, b=b)
 
         self._sky_position: SkyDirection = sky_position
@@ -135,7 +127,6 @@ class PointSource(Source, Node):
         # (that's the ^ symbol)
 
         if not (spectral_shape is not None) ^ (components is not None):
-
             log.error(
                 "You have to provide either a single component, or a list of components"
                 " (but not both)."
@@ -147,7 +138,6 @@ class PointSource(Source, Node):
         # default name ("main")
 
         if spectral_shape is not None:
-
             components = [SpectralComponent("main", spectral_shape, polarization)]
 
         Source.__init__(self, components, src_type=SourceType.POINT_SOURCE)
@@ -181,17 +171,14 @@ class PointSource(Source, Node):
 
         # Now set the units of the components
         for component in list(self._components.values()):
-
             component.shape.set_units(x_unit, y_unit)
 
     def __call__(self, x, tag=None, stokes=None):
 
         if tag is None:
-
             # No integration nor time-varying or whatever-varying
 
             if isinstance(x, u.Quantity):
-
                 # Slow version with units
 
                 results = [
@@ -203,7 +190,6 @@ class PointSource(Source, Node):
                 return sum(results)
 
             else:
-
                 # Fast version without units, where x is supposed to be in the same
                 # units as currently defined in units.get_units()
 
@@ -217,19 +203,16 @@ class PointSource(Source, Node):
                 return _sum(results)
 
         else:
-
             # Time-varying or energy-varying or whatever-varying
 
             integration_variable, a, b = tag
 
             if b is None:
-
                 # Evaluate in a, do not integrate
 
                 # Suspend memoization because the memoization gets confused when
                 # integrating
                 with use_astromodels_memoization(False):
-
                     integration_variable.value = a
 
                     res = self.__call__(x, tag=None)
@@ -237,7 +220,6 @@ class PointSource(Source, Node):
                 return res
 
             else:
-
                 # Integrate between a and b
                 if hasattr(x, "__len__"):
                     integrals = np.zeros(len(x))
@@ -249,7 +231,6 @@ class PointSource(Source, Node):
                 # Suspend memoization because the memoization gets confused when
                 # integrating
                 with use_astromodels_memoization(False):
-
                     reentrant_call = self.__call__
                     if not hasattr(x, "__len__"):
                         x = [x]
@@ -276,17 +257,12 @@ class PointSource(Source, Node):
         """
 
         for component in list(self._components.values()):
-
             for par in list(component.shape.parameters.values()):
-
                 if par.free:
-
                     return True
 
         for par in list(self.position.parameters.values()):
-
             if par.free:
-
                 return True
 
         return False
@@ -302,17 +278,12 @@ class PointSource(Source, Node):
         free_parameters = dict()
 
         for component in list(self._components.values()):
-
             for par in list(component.shape.parameters.values()):
-
                 if par.free:
-
                     free_parameters[par.path] = par
 
         for par in list(self.position.parameters.values()):
-
             if par.free:
-
                 free_parameters[par.path] = par
 
         return free_parameters
@@ -328,13 +299,10 @@ class PointSource(Source, Node):
         all_parameters = dict()
 
         for component in self._components.values():
-
             for par in component.shape.parameters.values():
-
                 all_parameters[par.path] = par
 
         for par in self.position.parameters.values():
-
             all_parameters[par.path] = par
 
         return all_parameters
@@ -357,7 +325,6 @@ class PointSource(Source, Node):
         repr_dict[key]["spectrum"] = dict()
 
         for component_name, component in list(self.components.items()):
-
             repr_dict[key]["spectrum"][component_name] = component.to_dict(minimal=True)
 
         return dict_to_list(repr_dict, rich_output)

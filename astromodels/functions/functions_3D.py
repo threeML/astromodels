@@ -1,7 +1,8 @@
 import hashlib
-from astropy import wcs
+
 import astropy.units as u
 import numpy as np
+from astropy import wcs
 from astropy.coordinates import ICRS, BaseCoordinateFrame, SkyCoord
 from astropy.io import fits
 from scipy.interpolate import RegularGridInterpolator
@@ -134,7 +135,6 @@ class Continuous_injection_diffusion_ellipse(Function3D, metaclass=FunctionMeta)
         e_piv_piv2 = 17.0 * np.power(piv / piv2, 0.54 + 0.046 * np.log10(piv / piv2))
 
         try:
-
             rdiff_a = (
                 rdiff0
                 * np.power(
@@ -152,7 +152,6 @@ class Continuous_injection_diffusion_ellipse(Function3D, metaclass=FunctionMeta)
             )
 
         except ValueError:
-
             # This happens when using units, because astropy.units fails with the
             # message: "ValueError: Quantities and Units may only be raised to a scalar
             # power"
@@ -227,12 +226,10 @@ class Continuous_injection_diffusion_ellipse(Function3D, metaclass=FunctionMeta)
             max_abs_lat > 89.0
             or maximum_rdiff / np.cos(max_abs_lat * np.pi / 180.0) >= 180.0
         ):
-
             min_longitude = 0.0
             max_longitude = 360.0
 
         else:
-
             min_longitude = self.lon0.value - maximum_rdiff / np.cos(
                 max_abs_lat * np.pi / 180.0
             )
@@ -242,11 +239,9 @@ class Continuous_injection_diffusion_ellipse(Function3D, metaclass=FunctionMeta)
             )
 
             if min_longitude < 0.0:
-
                 min_longitude += 360.0
 
             elif max_longitude > 360.0:
-
                 max_longitude -= 360.0
 
         return (min_longitude, max_longitude), (min_latitude, max_latitude)
@@ -423,12 +418,10 @@ class Continuous_injection_diffusion(Function3D, metaclass=FunctionMeta):
             max_abs_lat > 89.0
             or maximum_rdiff / np.cos(max_abs_lat * np.pi / 180.0) >= 180.0
         ):
-
             min_longitude = 0.0
             max_longitude = 360.0
 
         else:
-
             min_longitude = self.lon0.value - maximum_rdiff / np.cos(
                 max_abs_lat * np.pi / 180.0
             )
@@ -438,11 +431,9 @@ class Continuous_injection_diffusion(Function3D, metaclass=FunctionMeta):
             )
 
             if min_longitude < 0.0:
-
                 min_longitude += 360.0
 
             elif max_longitude > 360.0:
-
                 max_longitude -= 360.0
 
         return (min_longitude, max_longitude), (min_latitude, max_latitude)
@@ -565,7 +556,6 @@ class Continuous_injection_diffusion_legacy(Function3D, metaclass=FunctionMeta):
         e_piv_piv2 = 17.0 * np.power(piv / piv2, 0.54 + 0.046 * np.log10(piv / piv2))
 
         try:
-
             rdiff = (
                 rdiff0
                 * np.power(
@@ -577,7 +567,6 @@ class Continuous_injection_diffusion_legacy(Function3D, metaclass=FunctionMeta):
             )
 
         except ValueError:
-
             # This happens when using units, because astropy.units fails with the
             # message: "ValueError: Quantities and Units may only be raised to a scalar
             # power"
@@ -629,12 +618,10 @@ class Continuous_injection_diffusion_legacy(Function3D, metaclass=FunctionMeta):
             max_abs_lat > 89.0
             or maximum_rdiff / np.cos(max_abs_lat * np.pi / 180.0) >= 180.0
         ):
-
             min_longitude = 0.0
             max_longitude = 360.0
 
         else:
-
             min_longitude = self.lon0.value - maximum_rdiff / np.cos(
                 max_abs_lat * np.pi / 180.0
             )
@@ -644,11 +631,9 @@ class Continuous_injection_diffusion_legacy(Function3D, metaclass=FunctionMeta):
             )
 
             if min_longitude < 0.0:
-
                 min_longitude += 360.0
 
             elif max_longitude > 360.0:
-
                 max_longitude -= 360.0
 
         return (min_longitude, max_longitude), (min_latitude, max_latitude)
@@ -730,7 +715,6 @@ class GalPropTemplate_3D(Function3D):
         self.decmax = t2
 
         with fits.open(self._fitsfile) as f:
-
             self._delLon = f[ihdu].header["CDELT1"]
             self._delLat = f[ihdu].header["CDELT2"]
             self._delEn = f[ihdu].header["CDELT3"]
@@ -777,7 +761,6 @@ class GalPropTemplate_3D(Function3D):
         data = super(Function3D, self).to_dict(minimal)
 
         if not minimal:
-
             data["extra_setup"] = {
                 "_fitsfile": self._fitsfile,
                 "_frame": self._frame,
@@ -795,7 +778,6 @@ class GalPropTemplate_3D(Function3D):
     def evaluate(self, x, y, z, K, hash):
 
         if self._map is None:
-
             self.load_file(
                 self._fitsfile,
                 self.ramin,
@@ -808,7 +790,6 @@ class GalPropTemplate_3D(Function3D):
 
         # Interpolated values can be cached since we are fitting the constant K
         if self._interpmap is None:
-
             # We assume x and y are R.A. and Dec
             _coord = SkyCoord(ra=x, dec=y, frame=self._frame, unit="deg")
             lat = _coord.transform_to("galactic").b.value
@@ -955,7 +936,6 @@ class Hermes(Function3D, metaclass=FunctionMeta):
         self._fitsfile = self.fits_file.value
 
         with fits.open(self._fitsfile) as f:
-
             self._delLon = f[int(self.ihdu.value)].header["CDELT1"]
             self._delLat = f[int(self.ihdu.value)].header["CDELT2"]
             self._delEn = f[int(self.ihdu.value)].header["CDELT3"]

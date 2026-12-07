@@ -1,4 +1,3 @@
-
 __author__ = "giacomov"
 
 import re
@@ -16,22 +15,17 @@ def _process_html(dictionary):
     output = [list_start]
 
     for key, value in list(dictionary.items()):
-
         if isinstance(value, dict):
-
             # Check whether the dictionary is empty. In that case, don't print anything
             if len(value) == 0:
-
                 continue
 
             if len(value) > 1 or isinstance(list(value.values())[0], dict):
-
                 output.append(entry_start + str(key) + ": ")
                 output.append(_process_html(value))
                 output.append(entry_stop)
 
             else:
-
                 output.append(
                     entry_start
                     + str(key)
@@ -41,7 +35,6 @@ def _process_html(dictionary):
                 )
 
         else:
-
             output.append(entry_start + str(key) + ": " + str(value) + entry_stop)
 
     output.append(list_stop)
@@ -73,9 +66,7 @@ def dict_to_list(dictionary, html=False):
     """
 
     if html:
-
         return _process_html(dictionary)
 
     else:
-
         return _process_text(dictionary)

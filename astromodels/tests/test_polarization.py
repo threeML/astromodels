@@ -112,9 +112,9 @@ def test_unpolarized(tmp_path):
     temp_path = tmp_path / "__test.yml"
     ps = PointSource("PS", 0, 0, spectral_shape=Powerlaw())
 
-    assert isinstance(
-        ps.spectrum.main.polarization, Unpolarized
-    ), "Source was not unpolarized after init"
+    assert isinstance(ps.spectrum.main.polarization, Unpolarized), (
+        "Source was not unpolarized after init"
+    )
     m1 = Model(ps)
     m1.display()
 
@@ -129,9 +129,9 @@ def test_unpolarized(tmp_path):
     mp.display()
     temp_path.unlink()
 
-    assert ps.spectrum.main(1, stokes="Q") == ps.spectrum.main(
-        1
-    ), "Unpolarized changes the value!"
+    assert ps.spectrum.main(1, stokes="Q") == ps.spectrum.main(1), (
+        "Unpolarized changes the value!"
+    )
 
 
 def test_transform():

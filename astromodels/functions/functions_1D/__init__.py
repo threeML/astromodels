@@ -20,7 +20,6 @@ if has_naima:
     from .functions import Synchrotron
 
 if has_gsl:
-
     from .functions import Cutoff_powerlaw_flux
 
 from .absorption import PhAbs, TbAbs, WAbs, has_ebltable
@@ -55,7 +54,6 @@ from .powerlaws import (
 )
 
 if has_atomdb:
-
     from .apec import APEC, VAPEC
 
 
@@ -102,15 +100,12 @@ if has_atomdb:
 
 
 if has_gsl:
-
     __all__.extend(["Cutoff_powerlaw_flux"])
 
 
 if has_naima:
-
     __all__.extend(["Synchrotron"])
 
 
 if has_ebltable:
-
     __all__.extend(["EBLattenuation"])

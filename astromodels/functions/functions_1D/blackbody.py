@@ -39,7 +39,6 @@ class Blackbody(Function1D, metaclass=FunctionMeta):
     def evaluate(self, x, K, kT):
 
         if isinstance(x, astropy_units.Quantity):
-
             K_ = K.value
             kT_ = kT.value
 
@@ -96,7 +95,6 @@ class ModifiedBlackbody(Function1D, metaclass=FunctionMeta):
     def evaluate(self, x, K, kT):
 
         if isinstance(x, astropy_units.Quantity):
-
             K_ = K.value
             kT_ = kT.value
 
@@ -105,7 +103,6 @@ class ModifiedBlackbody(Function1D, metaclass=FunctionMeta):
             unit_ = self.y_unit
 
         else:
-
             unit_ = 1.0
             (
                 K_,
@@ -163,7 +160,6 @@ class NonDissipativePhotosphere(Function1D, metaclass=FunctionMeta):
     def evaluate(self, x, K, ec, piv):
 
         if isinstance(x, astropy_units.Quantity):
-
             K_ = K.value
             ec_ = ec.value
             piv_ = piv.value
@@ -224,7 +220,6 @@ class NonDissipativePhotosphere_Deep(Function1D, metaclass=FunctionMeta):
     def evaluate(self, x, K, ec, piv):
 
         if isinstance(x, astropy_units.Quantity):
-
             K_ = K.value
             ec_ = ec.value
             piv_ = piv.value

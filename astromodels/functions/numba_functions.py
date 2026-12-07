@@ -56,12 +56,10 @@ def plaw_flux_norm(index, a, b):
     """Energy flux power law."""
     # use the limit of the
     if index != -2.0:
-
         dp2 = 2 + index
 
         intflux = (math.pow(b, dp2) - math.pow(a, dp2)) / dp2
     else:
-
         intflux = -math.log(a / b)
 
     return intflux
@@ -102,7 +100,6 @@ def super_cplaw_eval(x, K, piv, index, xc, gamma):
     out = np.empty(n)
 
     for i in range(n):
-
         log_v = index * np.log(x[i] / piv) - np.power(x[i] / xc, gamma)
 
         out[i] = K * np.exp(log_v)
@@ -121,12 +118,10 @@ def band_eval(x, K, alpha, beta, E0, piv):
     factor_ab = np.exp(beta - alpha) * math.pow(break_point / piv, alpha - beta)
 
     for idx in range(n):
-
         if x[idx] < break_point:
             out[idx] = K * math.pow(x[idx] / piv, alpha) * np.exp(-x[idx] / E0)
 
         else:
-
             out[idx] = K * factor_ab * math.pow(x[idx] / piv, beta)
 
     return out
@@ -141,12 +136,9 @@ def bplaw_eval(x, K, xb, alpha, beta, piv):
     factor = math.pow(xb / piv, alpha - beta)
 
     for idx in range(n):
-
         if x[idx] < xb:
-
             out[idx] = K * math.pow(x[idx] / piv, alpha)
         else:
-
             out[idx] = K * factor * math.pow(x[idx] / piv, beta)
 
     return out
@@ -171,29 +163,23 @@ def sbplaw_eval(x, K, alpha, be, bs, beta, piv):
         pcosh_piv = Mbs * (-arg_piv - log2)
 
     elif arg_piv > 4.0:
-
         pcosh_piv = Mbs * (arg_piv - log2)
     else:
-
         pcosh_piv = Mbs * math.log((math.exp(arg_piv) + math.exp(-arg_piv)) / 2.0)
 
     ten_pcosh_piv = math.pow(10.0, pcosh_piv)
 
     for idx in range(n):
-
         arg = _log10(x[idx] / be) / bs
 
         if arg < -6.0:
-
             pcosh = Mbs * (-arg - log2)
 
         elif arg > 4.0:
-
             pcosh = Mbs * (arg - log2)
 
         else:
-
-            pcosh = Mbs * np.log(0.5 * ((np.exp(arg) + np.exp(-arg))))
+            pcosh = Mbs * np.log(0.5 * (np.exp(arg) + np.exp(-arg)))
 
         out[idx] = K * math.pow(x[idx] / piv, B) * math.pow(10.0, pcosh) / ten_pcosh_piv
 
@@ -227,7 +213,6 @@ def ggrb_int_pl(a, b, Ec, Emin, Emax):
         return pre / (b2) * (math.pow(Emax, b2) - math.pow(Emin, b2))
 
     else:
-
         return pre * math.log(Emax / Emin)
 
 

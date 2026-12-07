@@ -1,4 +1,3 @@
-
 __author__ = "giacomov"
 
 import astropy.units as u
@@ -33,18 +32,15 @@ def _check_unit(new_unit, old_unit):
     """
 
     try:
-
         new_unit.physical_type
 
     except AttributeError:
-
         raise UnitMismatch(
             f"The provided unit ({new_unit}) has no physical type. Was expecting a unit"
             f" for {old_unit.physical_type}"
         )
 
     if new_unit.physical_type != old_unit.physical_type:
-
         raise UnitMismatch(
             f"Physical type mismatch: you provided a unit for {new_unit.physical_type}"
             f" instead of a unit for {old_unit.physical_type}"
@@ -98,11 +94,9 @@ class _AstromodelsUnits:
     def _set_unit(self, what, new_unit):
 
         try:
-
             old_unit = self._units[what]
 
         except KeyError:
-
             raise UnknownUnit(
                 "You can only assign units for energy, time, angle and area. Don't know"
                 f" anything about {what}"
@@ -122,11 +116,9 @@ class _AstromodelsUnits:
     def _get_unit(self, what):
 
         try:
-
             return self._units[what]
 
         except KeyError:
-
             raise UnknownUnit("%s is not a fundamental unit" % what)
 
     # This is a function which generates the elements needed to make a property.photon
@@ -165,13 +157,11 @@ class _AstromodelsUnits:
 
 
 class _AstromodelsUnitsFactory:
-
     _instance = None
 
     def __call__(self, *args, **kwds):
 
         if self._instance is None:
-
             # Create and return a new instance
 
             self._instance = _AstromodelsUnits(*args, **kwds)
@@ -179,7 +169,6 @@ class _AstromodelsUnitsFactory:
             return self._instance
 
         else:
-
             # Use the instance already created
 
             return self._instance

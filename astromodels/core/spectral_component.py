@@ -5,7 +5,6 @@ from astromodels.core.tree import Node
 
 
 class SpectralComponent(Node):
-
     # This is needed to avoid problems when constructing the class, due to the fact that
     # we are overriding the __setattr__ and __getattr__ attributes
 
@@ -15,20 +14,18 @@ class SpectralComponent(Node):
 
         # Check that we can call the shape (i.e., it is a function)
 
-        assert hasattr(
-            shape, "__call__"
-        ), "The shape must be callable (i.e., behave like a function)"
+        assert hasattr(shape, "__call__"), (
+            "The shape must be callable (i.e., behave like a function)"
+        )
 
         self._spectral_shape = shape
 
         # Store the polarization
 
         if polarization is None:
-
             self._polarization = Unpolarized()
 
         else:
-
             self._polarization = polarization
 
         # Add shape and polarization as children
@@ -39,7 +36,6 @@ class SpectralComponent(Node):
             self._add_children([self._spectral_shape, self._polarization])
 
         except TypeError:
-
             raise TypeError(
                 "Couldn't instance the spectral component. Please verify that you are"
                 " using an *instance* of a function, and not a class. For example, you"

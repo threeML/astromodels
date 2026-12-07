@@ -1,11 +1,11 @@
-import astropy.units as u
 import warnings
+
+import astropy.units as u
 import numpy as np
 import pytest
-from astromodels.functions.function import _known_functions, Function1D
-
 
 from astromodels.functions import Constant, Line, Powerlaw, get_polynomial
+from astromodels.functions.function import Function1D, _known_functions
 
 
 def test_analytical_integral():

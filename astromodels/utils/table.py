@@ -21,7 +21,6 @@ def dict_to_table(dictionary, list_of_keys=None):
     # If the dictionary is not empty, fill the table
 
     if len(dictionary) > 0:
-
         # Add the names as first column
 
         table["name"] = list(dictionary.keys())
@@ -37,13 +36,11 @@ def dict_to_table(dictionary, list_of_keys=None):
         # If we have a white list for the columns, use it
 
         if list_of_keys is not None:
-
             column_names = [key for key in column_names if key in list_of_keys]
 
         # Fill the table
 
         for column_name in column_names:
-
             table[column_name] = [x[column_name] for x in list(dictionary.values())]
 
     return table

@@ -1,5 +1,4 @@
 import logging
-
 import math
 from dataclasses import dataclass
 from enum import Enum
@@ -99,7 +98,6 @@ class ZDust(Function1D, metaclass=FunctionMeta):
     def evaluate(self, x, e_bmv, rv, redshift):
 
         if isinstance(x, astropy_units.Quantity):
-
             _x = np.array(x.to("keV").value, ndmin=1, copy=copy_if_needed, dtype=float)
 
             _y_unit = astropy_units.dimensionless_unscaled
@@ -109,7 +107,6 @@ class ZDust(Function1D, metaclass=FunctionMeta):
             _redshift = redshift.value
 
         else:
-
             _y_unit = 1.0
             _redshift = redshift
             _e_bmv = e_bmv
@@ -152,7 +149,6 @@ def ms_dust(x, e_bmv, rv, a, lamb, b, n):
     out = np.zeros(ne)
 
     for i in range(ne):
-
         out[i] = pei(xx[i], a_b, a, lamb, b, n)
 
     return out
@@ -201,7 +197,6 @@ def pei(rlambda, a_b, a, lamb, b, n) -> float:
     """Ported from XSPEC originally by Martin.Still@gsfc.nasa.gov."""
 
     if rlambda < 800.0:
-
         return 1.0
 
     # convert angstroms to microns
@@ -230,7 +225,6 @@ def pei(rlambda, a_b, a, lamb, b, n) -> float:
 
 
 class Standard_Rv(Enum):
-
     MW = 3.08
     LMC = 3.16
     SMC = 2.93

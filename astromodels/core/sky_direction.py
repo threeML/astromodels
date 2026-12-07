@@ -42,7 +42,6 @@ class SkyDirection(Node):
         # Check that we have the right pairs of coordinates
 
         if ra is not None and dec is not None:
-
             # This goes against duck typing, but it is needed to provide a means of
             # initiating this class with either Parameter instances or just floats
 
@@ -59,7 +58,6 @@ class SkyDirection(Node):
             self._add_child(dec)
 
         elif l is not None and b is not None:
-
             # This goes against duck typing, but it is needed to provide a means of
             # initiating this class with either Parameter instances or just floats
 
@@ -75,7 +73,6 @@ class SkyDirection(Node):
             self._add_child(b)
 
         else:
-
             raise WrongCoordinatePair("You have to specify either (ra, dec) or (l, b).")
 
     @staticmethod
@@ -84,13 +81,11 @@ class SkyDirection(Node):
         # Try to transform it to float, if it works than we transform it to a parameter
 
         try:
-
             number_or_parameter = float(number_or_parameter)
 
         except TypeError:
-
             assert isinstance(number_or_parameter, Parameter), (
-                "%s must be either a number or a " "parameter instance" % what
+                "%s must be either a number or a parameter instance" % what
             )
 
             # So this is a Parameter instance already. Enforce that it has the right
@@ -98,31 +93,34 @@ class SkyDirection(Node):
 
             parameter = number_or_parameter
 
-            assert (
-                parameter.min_value >= minimum
-            ), "%s must have a minimum greater than or equal to %s" % (
-                what,
-                minimum,
+            assert parameter.min_value >= minimum, (
+                "%s must have a minimum greater than or equal to %s"
+                % (
+                    what,
+                    minimum,
+                )
             )
-            assert (
-                parameter.max_value <= maximum
-            ), "%s must have a maximum less than or equal to %s" % (
-                what,
-                maximum,
+            assert parameter.max_value <= maximum, (
+                "%s must have a maximum less than or equal to %s"
+                % (
+                    what,
+                    maximum,
+                )
             )
 
         else:
-
             # This was a float. Enforce that it has a legal value
 
-            assert (
-                minimum <= number_or_parameter <= maximum
-            ), "%s cannot have a value of %s, " "it must be %s <= %s <= %s" % (
-                what,
-                number_or_parameter,
-                minimum,
-                what,
-                maximum,
+            assert minimum <= number_or_parameter <= maximum, (
+                "%s cannot have a value of %s, "
+                "it must be %s <= %s <= %s"
+                % (
+                    what,
+                    number_or_parameter,
+                    minimum,
+                    what,
+                    maximum,
+                )
             )
 
             parameter = Parameter(
@@ -144,11 +142,9 @@ class SkyDirection(Node):
         """
 
         try:
-
             return self.ra.value
 
         except AttributeError:
-
             # Transform from L,B to R.A., Dec
 
             return self.sky_coord.transform_to("icrs").ra.value
@@ -160,11 +156,9 @@ class SkyDirection(Node):
         """
 
         try:
-
             return self.dec.value
 
         except AttributeError:
-
             # Transform from L,B to R.A., Dec
 
             return self.sky_coord.transform_to("icrs").dec.value
@@ -176,11 +170,9 @@ class SkyDirection(Node):
         """
 
         try:
-
             return self.l.value
 
         except AttributeError:
-
             # Transform from L,B to R.A., Dec
 
             return self.sky_coord.transform_to("galactic").l.value
@@ -192,11 +184,9 @@ class SkyDirection(Node):
         """
 
         try:
-
             return self.b.value
 
         except AttributeError:
-
             # Transform from L,B to R.A., Dec
 
             return self.sky_coord.transform_to("galactic").b.value
@@ -204,7 +194,6 @@ class SkyDirection(Node):
     def _get_sky_coord(self):
 
         if self._coord_type == "galactic":
-
             l = self.l.value
             b = self.b.value
 
@@ -213,7 +202,6 @@ class SkyDirection(Node):
             )
 
         else:
-
             ra = self.ra.value
             dec = self.dec.value
 
@@ -238,11 +226,9 @@ class SkyDirection(Node):
         """
 
         if self._coord_type == "galactic":
-
             return dict((("l", self.l), ("b", self.b)))
 
         else:
-
             return dict((("ra", self.ra), ("dec", self.dec)))
 
     @property
@@ -258,13 +244,11 @@ class SkyDirection(Node):
         data = dict()
 
         if self._coord_type == "equatorial":
-
             data["ra"] = self.ra.to_dict(minimal)
             data["dec"] = self.dec.to_dict(minimal)
             data["equinox"] = self._equinox
 
         else:
-
             data["l"] = self.l.to_dict(minimal)
             data["b"] = self.b.to_dict(minimal)
             data["equinox"] = self._equinox
@@ -276,12 +260,10 @@ class SkyDirection(Node):
         depending on how the class has been instanced)"""
 
         if self._coord_type == "equatorial":
-
             self.ra.fix = True
             self.dec.fix = True
 
         else:
-
             self.l.fix = True
             self.b.fix = True
 
@@ -290,12 +272,10 @@ class SkyDirection(Node):
         depending on how the class has been instanced)"""
 
         if self._coord_type == "equatorial":
-
             self.ra.fix = False
             self.dec.fix = False
 
         else:
-
             self.l.fix = False
             self.b.fix = False
 
@@ -307,7 +287,6 @@ class SkyDirection(Node):
     def _repr__base(self, rich_output):
 
         if self._coord_type == "equatorial":
-
             representation = "Sky direction (R.A., Dec.) = (%.5f, %.5f) (%s)" % (
                 self.ra.value,
                 self.dec.value,
@@ -315,7 +294,6 @@ class SkyDirection(Node):
             )
 
         else:
-
             representation = "Sky direction (l, b) = (%.5f, %.5f) (%s)" % (
                 self.l.value,
                 self.b.value,

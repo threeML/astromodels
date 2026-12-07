@@ -31,14 +31,12 @@ class InvalidUsageForFunction(Exception):
 
 
 try:
-
     # Naima is for numerical computation of Synch. and Inverse compton spectra in
     # randomly oriented magnetic fields
 
     import naima
 
 except ImportError:
-
     add_startup_warning(
         log,
         "The naima package is not available. Models "
@@ -49,18 +47,15 @@ except ImportError:
     has_naima = False
 
 else:
-
     has_naima = True
 
 try:
-
     # GSL is the GNU Scientific Library. Pygsl is the python wrapper for it. It is used
     # by some functions for faster computation
 
     from pygsl.testing.sf import gamma_inc
 
 except ImportError:
-
     add_startup_warning(
         log,
         "The GSL library or the pygsl wrapper "
@@ -71,7 +66,6 @@ except ImportError:
     has_gsl = False
 
 else:
-
     has_gsl = True
 
 
@@ -413,9 +407,7 @@ if has_naima:
             # yaml
 
             for k, v in self._children.items():
-
                 if k not in self._parameters:
-
                     # ok, this is probably a
                     #  particle distribution
                     self.set_particle_distribution(v)
@@ -429,7 +421,6 @@ if has_naima:
             # differential flux
 
             if hasattr(x_unit, "physical_type") and x_unit.physical_type == "energy":
-
                 # Now check that y is a differential flux
                 current_units = get_units()
                 should_be_unitless = y_unit * (
@@ -446,7 +437,6 @@ if has_naima:
                         "can only be used as a spectrum."
                     )
             else:
-
                 raise InvalidUsageForFunction(
                     "Unit for x is not an energy. The function synchrotron can only be "
                     "used as a spectrum"
@@ -457,7 +447,6 @@ if has_naima:
         def set_particle_distribution(self, function):
 
             if "particle_distribution" in self._external_functions:
-
                 self.unlink_external_function("particle_distribution")
 
             self.link_external_function(function, "particle_distribution")
@@ -478,8 +467,8 @@ if has_naima:
             # returns an astropy quantity, so we need to create a wrapper which will
             # remove the unit from x and add the unit to the return value
 
-            self._particle_distribution_wrapper = (
-                lambda x: function(x.value) / current_units.energy
+            self._particle_distribution_wrapper = lambda x: (
+                function(x.value) / current_units.energy
             )
 
         def get_particle_distribution(self):
@@ -587,7 +576,6 @@ class _ComplexTestFunction(Function1D, metaclass=FunctionMeta):
     def set_particle_distribution(self, function):
 
         if "particle_distribution" in self._external_functions:
-
             self.unlink_external_function("particle_distribution")
 
         self.link_external_function(function, "particle_distribution")

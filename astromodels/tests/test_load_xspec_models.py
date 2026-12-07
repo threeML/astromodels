@@ -1,6 +1,6 @@
-from pathlib import Path
-import os
 import logging
+import os
+from pathlib import Path
 
 import astropy.units as u
 import pytest
@@ -8,21 +8,18 @@ import pytest
 from astromodels import Model, PointSource, clone_model, load_model
 
 try:
-
     from astromodels.xspec import XS_bbody, XS_phabs, XS_powerlaw
     from astromodels.xspec.factory import (
         find_model_dat,
-        get_models,
         generate_xs_model_file,
+        get_models,
         xspec_model_factory,
     )
 
 except (ImportError, ModuleNotFoundError):
-
     has_XSPEC = False
 
 else:
-
     has_XSPEC = True
 
 log = logging.getLogger(__name__)

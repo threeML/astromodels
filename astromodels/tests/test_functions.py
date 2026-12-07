@@ -10,11 +10,11 @@ import astromodels
 from astromodels.core.property import SettingUnknownValue
 from astromodels.functions import (
     Continuous_injection_diffusion,
+    Cutoff_powerlaw_Ep,
     Gaussian_on_sphere,
     Line,
     Powerlaw,
     SpatialTemplate_2D,
-    Cutoff_powerlaw_Ep,
 )
 from astromodels.functions import function as function_module
 from astromodels.functions.function import (
@@ -79,14 +79,12 @@ def get_a_function_class():
 def test_function_meta():
 
     with pytest.raises(AttributeError):
-
         # .evaluate is lacking, ._set_units is lacking, docstring is lacking
 
         class Wrong_test_function1(metaclass=FunctionMeta):
             pass
 
     with pytest.raises(AttributeError):
-
         # .evaluate is lacking, ._set_units is lacking
 
         class Wrong_test_function2(Function1D, metaclass=FunctionMeta):
@@ -531,7 +529,6 @@ def test_function_constructor():
     print(my_function.free_parameters)
 
     with pytest.raises(UnknownParameter):
-
         f = Test_function(d=3.5)
 
     f = Test_function()
@@ -545,7 +542,6 @@ def test_function_constructor():
     assert f.has_fixed_units() is False
 
     with pytest.raises(DesignViolation):
-
         _ = f.get_boundaries()
 
 
@@ -618,7 +614,6 @@ def test_function_values_units():
 
     # (depending on the version of astropy, it might raise ValueError or TypeError)
     with pytest.raises((ValueError, TypeError)):
-
         _ = my_function([1 * u.keV, 2 * u.keV, 3 * u.keV])
 
     assert np.all(
@@ -628,7 +623,6 @@ def test_function_values_units():
 
     # Now test that an error is raised if units are not intelligible
     with pytest.raises(TypeError):
-
         _ = my_function.set_units("non_existent", "non_existent")
 
 
@@ -649,7 +643,6 @@ def test_function_composition():
         1.0,
         np.array([1.0, 2.0, 3.0, 4.0]),
     ):
-
         assert np.all(composite(x) == line(x) + powerlaw(x))
 
     # Test -
@@ -801,7 +794,6 @@ def test_get_function():
     _ = po(1.0)
 
     with pytest.raises(UnknownFunction):
-
         _ = get_function("not_existant")
 
 
@@ -812,7 +804,6 @@ def test_get_function_class():
     assert po_class == Powerlaw
 
     with pytest.raises(UnknownFunction):
-
         _ = get_function_class("not_existant")
 
 
@@ -847,7 +838,6 @@ def test_function2D():
     assert np.isclose(c.get_total_spatial_integral([1, 1]), [1, 1], rtol=1e-10).all()
 
     with pytest.raises(TypeError):
-
         c.set_units("not existent", u.deg, u.keV)
 
 
@@ -880,7 +870,6 @@ def test_function3D():
     assert np.isclose(c.get_total_spatial_integral([1, 1]), [1, 1], rtol=1e-10).all()
 
     with pytest.raises(TypeError):
-
         c.set_units(
             "not existent",
             u.deg,
@@ -974,7 +963,6 @@ def test_linking_external_functions():
     assert "p2" in p.external_functions
 
     with pytest.raises(RuntimeError):
-
         p.link_external_function(p2, "p2")
 
     p.unlink_external_function("p2")
@@ -983,11 +971,9 @@ def test_linking_external_functions():
     assert not p.external_functions
 
     with pytest.raises(RuntimeError):
-
         p.link_external_function("dummy", "p2")
 
     with pytest.raises(RuntimeError):
-
         p.unlink_external_function("p2")
 
     p.link_external_function(p2, "p2")
@@ -1018,20 +1004,17 @@ def test_linking_external_functions():
 def test_function_properties():
 
     with pytest.raises(FunctionInstanceError):
-
         _ = _ComplexTestFunction()
 
     _ = _ComplexTestFunction(file_name="lost.txt", dummy="test")
 
     with pytest.raises(SettingUnknownValue):
-
         _ = _ComplexTestFunction(file_name="f.txt", dummy="wrong")
 
 
 def test_abs_model():
 
     for i, m in enumerate([astromodels.TbAbs, astromodels.WAbs, astromodels.PhAbs]):
-
         instance = m()
 
         instance.info()
@@ -1039,15 +1022,12 @@ def test_abs_model():
         instance.abundance_table_info
 
         if i != 1:
-
             instance.abundance_table = "AG89"
 
         if i == 0:
-
             assert tbabs._current_table == "AG89"
 
         if i == 2:
-
             assert phabs._current_table == "AG89"
 
 

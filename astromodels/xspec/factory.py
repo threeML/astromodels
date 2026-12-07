@@ -1,8 +1,9 @@
+import logging
 import os
 import re
 import sys
 import warnings
-import logging
+from datetime import datetime, timezone
 
 import astropy.units as u
 
@@ -10,8 +11,6 @@ from astromodels.core.my_yaml import my_yaml
 from astromodels.functions.function import get_function_class
 from astromodels.utils import get_user_data_path
 from astromodels.xspec import _xspec
-
-from datetime import datetime, timezone
 
 log = logging.getLogger(__name__)
 
@@ -27,7 +26,6 @@ if (
     os.environ.get("CONDA_PREFIX") is not None
     and os.environ.get("HEADAS", None) is None
 ):
-
     # NOTE: the 'headas' directory doesn't actually exists, but models are looked for
     # (according to Xspec documentation) into $HEADAS../spectral, so we put
     # HEADAS=[....]/headas so that $HEADAS/../ will be the right place where the
@@ -112,9 +110,9 @@ def find_model_dat():
     headas_env = os.path.expandvars(os.path.expanduser(headas_env))
 
     # Lazy check that it exists
-    assert os.path.exists(
-        headas_env
-    ), "The HEADAS env. variable point to a non-existent directory: %s" % (headas_env)
+    assert os.path.exists(headas_env), (
+        "The HEADAS env. variable point to a non-existent directory: %s" % (headas_env)
+    )
 
     # First try: $HEADAS/spectral/manager/model.dat
     final_path = os.path.join(headas_env, "spectral", "manager", "model.dat")
@@ -149,7 +147,6 @@ def get_models(model_dat_path):
     # Check first if we already have a model data file in the data directory
 
     with open(model_dat_path) as f:
-
         # model.dat is a text file, no size issues here (will fit in memory)
 
         model_dat = f.read()
@@ -157,11 +154,9 @@ def get_models(model_dat_path):
     # Replace \r or \r\n with \n (the former two might be in the file if
     # it originates from Windows)
     if "\n" in model_dat:
-
         model_dat = model_dat.replace("\r", "")
 
     else:
-
         model_dat = model_dat.replace("\r", "\n")
 
     # Loop through the file and build the model definition
@@ -172,17 +167,14 @@ def get_models(model_dat_path):
     model_definitions = dict()
 
     for line in lines:
-
         match = re.match("""(.+(add|mul|con|acn).+)""", line)
 
         if match is not None:
-
             # This is a model definition
 
             tokens = line.split()
 
             if len(tokens) == 7:
-
                 (
                     model_name,
                     n_parameters,
@@ -194,7 +186,6 @@ def get_models(model_dat_path):
                 ) = line.split()
 
             elif len(tokens) == 8:
-
                 (
                     model_name,
                     n_parameters,
@@ -230,7 +221,6 @@ def get_models(model_dat_path):
             model_definitions[(model_name, library_function, model_type)] = this_model
 
         else:
-
             # This is a parameter definition
 
             if len(line.split()) == 0:
@@ -243,7 +233,6 @@ def get_models(model_dat_path):
             free = True
 
             if line[0] == "$":
-
                 # Probably a switch parameter
 
                 free = False
@@ -251,7 +240,6 @@ def get_models(model_dat_path):
                 tokens = line.split()
 
                 if len(tokens) == 2:
-
                     par_name = tokens[0][1:]
 
                     default_value = tokens[1]
@@ -266,7 +254,6 @@ def get_models(model_dat_path):
                     )
 
                 elif len(tokens) == 3:
-
                     par_name = tokens[0][1:]
 
                     default_value = tokens[2]
@@ -281,7 +268,6 @@ def get_models(model_dat_path):
                     )
 
                 else:
-
                     match = re.match(r'(\S+)\s+(".+"|[a-zA-Z]+)?(.+)*', line[1:])
 
                     par_name, par_unit, par_spec = match.groups()
@@ -289,7 +275,6 @@ def get_models(model_dat_path):
                     tokens = par_spec.split()
 
                     if len(tokens) == 1:
-
                         default_value = tokens[0]
                         par_unit = ""
                         (
@@ -300,7 +285,6 @@ def get_models(model_dat_path):
                         ) = (0, 0, 1e9, 1e9)
 
                     else:
-
                         par_unit = ""
 
                         (
@@ -313,19 +297,16 @@ def get_models(model_dat_path):
                         ) = par_spec.split()
 
             else:
-
                 # A normal parameter
 
                 match = re.match(r'(\S+)\s+(".+"|\S+)(.+)', line)
 
                 if match is None:
-
                     raise RuntimeError("Cannot parse parameter %s" % line)
 
                 par_name, par_unit, par_spec = match.groups()
 
                 if par_name[0] == "*":
-
                     # Scale parameter (always frozen)
 
                     par_name = par_name[1:]
@@ -335,7 +316,6 @@ def get_models(model_dat_path):
                     tokens = par_spec.split()
 
                     if len(tokens) == 1:
-
                         default_value = tokens[0]
                         (
                             hard_minimum,
@@ -346,7 +326,6 @@ def get_models(model_dat_path):
                         ) = (None, None, None, None, 0.1)
 
                     else:
-
                         (
                             default_value,
                             hard_minimum,
@@ -359,7 +338,6 @@ def get_models(model_dat_path):
                         delta = abs(float(delta))
 
                 else:
-
                     (
                         default_value,
                         hard_minimum,
@@ -396,41 +374,33 @@ def get_models(model_dat_path):
 
             # "z" is a protected name in astromodels.
             if par_name == "z":
-
                 par_name = "redshift"
 
                 # this is illegal because of the 2D functions
             if par_name == "y":
-
                 par_name = "y1"
 
             # Check that the parameter name is not an illegal Python name
             if par_name in illegal_variable_names:
-
                 par_name = "xs_%s" % par_name
 
             # Sometimes the unit is " " which is not recognized by astropy
             if par_unit:
-
                 par_unit = par_unit.replace('"', "")
 
             # There are some errors in model.dat , like KeV instead of keV, and
             # ergcm/s instead of erg cm /s
             # Let's correct them
             if par_unit == "KeV":
-
                 par_unit = "keV"
 
             elif par_unit == "ergcm/s":
-
                 par_unit = "erg cm / s"
 
             elif par_unit == "days":
-
                 par_unit = "day"
 
             elif par_unit == "z" and par_name.lower() == "redshift":
-
                 par_unit = ""
 
             # There are funny units in model.dat, like "Rs" (which means
@@ -438,11 +408,9 @@ def get_models(model_dat_path):
             # par_unit into an astropy.Unit instance. If that fails, use a
             # unitless unit
             try:
-
                 _ = u.Unit(par_unit)
 
             except ValueError:
-
                 # Unit not recognized
 
                 # warnings.warn("Unit %s is not recognized by astropy." % par_unit)
@@ -452,24 +420,19 @@ def get_models(model_dat_path):
             # Make sure that this is a valid python identifier
             # by matching it with the relative regexp
             if re.match("([a-zA-Z_][a-zA-Z0-9_]*)$", par_name) is None:
-
                 raise ValueError("Illegal identifier name %s" % (par_name))
 
             if hard_maximum is not None and hard_minimum is not None:
-
                 if float(hard_maximum) < float(hard_minimum):
-
                     raise ValueError(
                         "Hard maximum (%s) < hard minimum (%s)"
                         % (hard_maximum, hard_minimum)
                     )
 
                 if float(default_value) > float(hard_maximum):
-
                     default_value = hard_maximum
 
                 elif float(default_value) < float(hard_minimum):
-
                     default_value = hard_minimum
 
             this_model["parameters"][par_name] = {
@@ -718,7 +681,6 @@ def generate_xs_model_file(
     # one more parameter (normalization)
 
     if model_type == "add":
-
         definition["parameters"]["norm"] = {
             "initial value": 1.0,
             "desc": "(see https://heasarc.gsfc.nasa.gov/xanadu/xspec/manual/"
@@ -751,7 +713,6 @@ def generate_xs_model_file(
     # Write to the file
 
     with open(code_file_name, "w+") as f:
-
         f.write("# This code has been automatically generated. Do not edit.\n")
         f.write("\n\n%s\n" % code)
 
@@ -772,13 +733,11 @@ def xspec_model_factory(model_name, xspec_function, model_type, definition):
     cutoff = datetime(2025, 10, 18, 0, 0, 0, tzinfo=timezone.utc)
 
     if os.path.exists(code_file_name):
-
         file_time = datetime.fromtimestamp(
             os.path.getctime(code_file_name), tz=timezone.utc
         )
 
         if file_time < cutoff:
-
             sys.stdout.write(
                 f"File for {class_name} is too old and needs to be "
                 "regenerated. Removing it...\n"
@@ -791,14 +750,12 @@ def xspec_model_factory(model_name, xspec_function, model_type, definition):
             )
 
     else:
-
         generate_xs_model_file(
             code_file_name, model_name, xspec_function, model_type, definition
         )
 
     # Add the path to sys.path if it doesn't
     if user_data_path not in sys.path:
-
         sys.path.append(user_data_path)
 
     namespace = {}
@@ -819,14 +776,11 @@ def setup_xspec_models():
     all_models = get_models(find_model_dat())
 
     for model_name, xspec_function, model_type in all_models:
-
         if model_type == "con":
-
             # convolution models are not supported
             continue
 
         if not hasattr(_xspec, xspec_function):
-
             # Some function do not exist in the wrapper. Let's ignore them
             log.debug(f"{xspec_function} not in the wrapper - will skip it")
             continue
@@ -858,7 +812,6 @@ new_functions = setup_xspec_models()
 __all__ = []
 
 for function_name in new_functions:
-
     __all__.append(function_name)
 
     locals()[function_name] = get_function_class(function_name)

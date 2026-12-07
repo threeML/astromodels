@@ -9,7 +9,6 @@ from astromodels.core.spectral_component import SpectralComponent
 from astromodels.core.tree import Node
 from astromodels.core.units import get_units
 from astromodels.sources.source import Source, SourceType
-
 from astromodels.utils.pretty_list import dict_to_list
 
 log = logging.getLogger(__name__)
@@ -33,9 +32,7 @@ class ParticleSource(Source, Node):
         Node.__init__(self, name)
 
         if components is None:
-
             if distribution_shape is None:
-
                 log.error(
                     "You have to either provied a list of components, or a "
                     "distribution shape"
@@ -96,7 +93,6 @@ class ParticleSource(Source, Node):
         repr_dict[key]["spectrum"] = dict()
 
         for component_name, component in list(self.components.items()):
-
             repr_dict[key]["spectrum"][component_name] = component.to_dict(minimal=True)
 
         return dict_to_list(repr_dict, rich_output)
@@ -112,11 +108,8 @@ class ParticleSource(Source, Node):
         free_parameters = dict()
 
         for component in self._components.values():
-
             for par in component.shape.parameters.values():
-
                 if par.free:
-
                     free_parameters[par.path] = par
 
         return free_parameters
@@ -132,9 +125,7 @@ class ParticleSource(Source, Node):
         all_parameters = dict()
 
         for component in self._components.values():
-
             for par in component.shape.parameters.values():
-
                 all_parameters[par.path] = par
 
         return all_parameters

@@ -14,7 +14,6 @@ rad2deg = 180.0 / np.pi
 
 
 class Prior(Function1D):
-
     def _pdf_scipy(self, x):
         return self.evaluate(x, *[p.value for p in self.parameters.values()])
 
@@ -723,11 +722,9 @@ class Log_uniform_prior(Prior, metaclass=FunctionMeta):
         res = np.where((x > lower_bound) & (x < upper_bound), K / x, 0)
 
         if isinstance(x, astropy_units.Quantity):
-
             return res * self.y_unit
 
         else:
-
             return res
 
     def from_unit_cube(self, x):

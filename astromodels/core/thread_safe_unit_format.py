@@ -8,7 +8,6 @@ import re
 from functools import reduce
 
 import astropy.units as u
-
 from astropy.units.format.base import Base
 
 try:
@@ -57,13 +56,11 @@ class ThreadSafe(Base):
         r = []
 
         for unit, power in tokens:
-
             # Get the primitive unit from the units module
             thisr = getattr(u, unit)
 
             # If needed, raise it to the power
             if power != "":
-
                 thisr = thisr**power
 
             r.append(thisr)

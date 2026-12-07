@@ -16,7 +16,6 @@ import scipy.stats
 from astromodels.core.parameter_transformation import ParameterTransformation
 from astromodels.utils.configuration import astromodels_config
 
-
 from .thread_safe_unit_format import ThreadSafe
 from .tree import Node
 
@@ -53,18 +52,15 @@ def _behaves_like_a_number(obj) -> bool:
     """
 
     try:
-
         obj + 1
         obj * 2
         obj / 2
         obj - 1
 
     except TypeError:
-
         return False
 
     else:
-
         return True
 
 
@@ -120,30 +116,24 @@ def accept_quantity(input_type=float, allow_none=False):
             # would have a 40 percent speed impact...
 
             try:
-
                 new_value = input_type(value)
 
                 return method(instance, new_value, *args, **kwargs)
 
             except TypeError:
-
                 # Slow for slow, check that we actually have a quantity or None (if
                 # allowed)
 
                 if isinstance(value, u.Quantity):
-
                     new_value = value.to(instance.unit).value
 
                     return method(instance, new_value, *args, **kwargs)
 
                 elif value is None:
-
                     if allow_none:
-
                         return method(instance, None, *args, **kwargs)
 
                     else:  # pragma: no cover
-
                         log.exception(
                             "You cannot pass None as argument for "
                             "method %s of %s" % (method.__name__, instance.name)
@@ -152,7 +142,6 @@ def accept_quantity(input_type=float, allow_none=False):
                         raise TypeError()
 
                 else:  # pragma: no cover
-
                     log.exception(
                         "You need to pass either a %s or a astropy.Quantity "
                         "to method %s of %s"
@@ -224,7 +213,6 @@ class ParameterBase(Node):
         # fitting engine (or the Bayesian sampler) interact with
         if transformation is not None:
             if not isinstance(transformation, ParameterTransformation):
-
                 log.error("transformation is not of ParameterTransform ")
 
                 raise AssertionError()
@@ -245,12 +233,10 @@ class ParameterBase(Node):
         # If the value is a Quantity, deal with that
 
         if isinstance(value, u.Quantity):
-
             # If the user did not specify an ad-hoc unit, use the unit
             # of the Quantity
 
             if self._unit == u.dimensionless_unscaled:
-
                 self._unit = value.unit
 
             # Convert the value to the provided unit (if necessary)
@@ -258,7 +244,6 @@ class ParameterBase(Node):
             self.value: float = value.to(self._unit).value
 
         else:
-
             self.value = value
 
         # Set minimum if provided, otherwise use default
@@ -284,7 +269,6 @@ class ParameterBase(Node):
         # minimum and maximum (i.e., they are numbers)
 
         if not _behaves_like_a_number(self.value):
-
             log.exception("The provided initial value is not a number")
 
             raise TypeError()
@@ -324,11 +308,9 @@ class ParameterBase(Node):
         # astropy one
 
         try:
-
             new_unit = u.Unit(input_unit, format="threadsafe")
 
         except ValueError:
-
             # Try with the default format of astropy
             new_unit = u.Unit(input_unit)
 
@@ -347,11 +329,9 @@ class ParameterBase(Node):
         # (self._unit is the OLD unit here)
 
         if self._unit != u.dimensionless_unscaled:
-
             # This will fail if the new unit is not compatible with the old one
 
             try:
-
                 factor = self._unit.to(new_unit)
 
                 if self.min_value is not None:
@@ -363,13 +343,10 @@ class ParameterBase(Node):
                 self.value *= factor
 
             except u.UnitConversionError:
-
                 if new_unit == u.dimensionless_unscaled:
-
                     new_unit_name = "(dimensionless)"
 
                 else:
-
                     new_unit_name = new_unit
 
                 log.exception(
@@ -380,7 +357,6 @@ class ParameterBase(Node):
                 raise CannotConvertValueToNewUnits()
 
         else:
-
             # This is possibly the first time the unit is set
             pass
 
@@ -423,11 +399,9 @@ class ParameterBase(Node):
         new_quantity = self.as_quantity.to(new_unit)
 
         if as_quantity:
-
             return new_quantity
 
         else:
-
             return new_quantity.value
 
     @property
@@ -441,22 +415,18 @@ class ParameterBase(Node):
         if (self._transformation is None) or (
             not astromodels_config.modeling.use_parameter_transforms
         ):
-
             return False
 
         else:
-
             return True
 
     @property
     def transformation(self) -> Optional[ParameterTransformation]:
 
         if astromodels_config.modeling.use_parameter_transforms:
-
             return self._transformation
 
         else:
-
             return None
 
     def remove_transformation(self) -> None:
@@ -526,15 +496,12 @@ class ParameterBase(Node):
         # make the code cleaner and also to avoid infinite recursion
 
         if self._aux_variable:
-
             return self._aux_variable["law"](self._aux_variable["variable"].value)
 
         if self._transformation is None:
-
             return self._internal_value
 
         else:
-
             # A transformation is set. Transform back from internal value to true value
             #
             # print("Interval value is %s" % self._internal_value)
@@ -557,7 +524,6 @@ class ParameterBase(Node):
             and (new_value < self.min_value)
             and not astromodels_config.modeling.ignore_parameter_bounds
         ):
-
             log.error(
                 f"Trying to set parameter {self.name} = {new_value},"
                 f" which is less than the minimum allowed {self.min_value}"
@@ -570,7 +536,6 @@ class ParameterBase(Node):
             and (new_value > self.max_value)
             and not astromodels_config.modeling.ignore_parameter_bounds
         ):
-
             log.error(
                 f"Trying to set parameter {self.name} = {new_value},"
                 f" which is less than the maximum allowed {self.max_value}"
@@ -581,9 +546,7 @@ class ParameterBase(Node):
         # Issue a warning if there is an auxiliary variable, as the setting does not
         # have any effect
         if self.has_auxiliary_variable:
-
             with warnings.catch_warnings():
-
                 warnings.simplefilter("always", RuntimeWarning)
 
                 log.warning(
@@ -595,30 +558,24 @@ class ParameterBase(Node):
         # astropy.units machinery whennot needed
 
         if self._transformation is None:
-
             new_internal_value = new_value
 
         else:
-
             new_internal_value = self._transformation.forward(new_value)
 
         # If the parameter has changed, update its value and call the callbacks if
         # needed
 
         if new_internal_value != self._internal_value:
-
             # Update
             self._internal_value = new_internal_value
 
             # Call the callbacks (if any)
             for callback in self._callbacks:
-
                 try:
-
                     callback(self)
 
                 except Exception:
-
                     log.exception(f"Could not call callback for parameter {self.name}")
 
                     raise NotCallableOrErrorInCall()
@@ -641,7 +598,6 @@ class ParameterBase(Node):
         # defined, the parameter is not free thus it will not be touched by the fitting
         # engine
         if self._aux_variable is not None:
-
             log.error(
                 "You cannot get the internal value of a parameter which has an "
                 "auxiliary variable"
@@ -659,13 +615,11 @@ class ParameterBase(Node):
         """
 
         if new_internal_value != self._internal_value:
-
             self._internal_value = new_internal_value
 
             # Call callbacks if any
 
             for callback in self._callbacks:
-
                 callback(self)
 
     # Define the property "min_value"
@@ -682,11 +636,8 @@ class ParameterBase(Node):
 
         # Check that the min value can be transformed if a transformation is present
         if self.has_transformation():
-
             if min_value is not None:
-
                 if self._transformation.is_positive:
-
                     assert min_value > 0.0, (
                         f"The transformation {type(self._transformation)} is postive"
                         " definite and the min_value was set to a negative number for"
@@ -694,11 +645,9 @@ class ParameterBase(Node):
                     )
 
                 try:
-
                     _ = self._transformation.forward(min_value)
 
                 except FloatingPointError:
-
                     log.exception(
                         f"The provided minimum {min_value} cannot be transformed with "
                         f"the transformation {type(self._transformation)} which "
@@ -707,9 +656,7 @@ class ParameterBase(Node):
 
                     raise ValueError()
             else:
-
                 if self._transformation.is_positive:
-
                     # set it by default to for the user
                     min_value = 1e-99
 
@@ -730,7 +677,6 @@ class ParameterBase(Node):
             self._external_min_value is not None
             and self.value < self._external_min_value
         ):
-
             warnings.warn(
                 "The current value of the parameter %s (%s) "
                 "was below the new minimum %s."
@@ -771,22 +717,18 @@ class ParameterBase(Node):
         """
 
         if self.min_value is None:
-
             # No minimum set
 
             return None
 
         else:
-
             # There is a minimum. If there is a transformation, use it, otherwise just
             # return the minimum
 
             if self._transformation is None:
-
                 return self._external_min_value
 
             else:
-
                 return self._transformation.forward(self._external_min_value)
 
     # Define the property "max_value"
@@ -847,22 +789,18 @@ class ParameterBase(Node):
         """
 
         if self.max_value is None:
-
             # No minimum set
 
             return None
 
         else:
-
             # There is a minimum. If there is a transformation, use it, otherwise just
             # return the minimum
 
             if self._transformation is None:
-
                 return self._external_max_value
 
             else:
-
                 return self._transformation.forward(self._external_max_value)
 
     def _set_bounds(self, bounds) -> None:
@@ -892,7 +830,7 @@ class ParameterBase(Node):
     bounds = property(
         _get_bounds,
         _set_bounds,
-        doc="Gets or sets the boundaries (minimum and maximum) for this " "parameter",
+        doc="Gets or sets the boundaries (minimum and maximum) for this parameter",
     )
 
     def add_callback(self, callback) -> None:
@@ -934,13 +872,11 @@ class ParameterBase(Node):
         data = dict()
 
         if minimal:
-
             # In the minimal representation we just output the value
 
             data["value"] = self._to_python_type(self.value)
 
         else:
-
             # In the complete representation we output everything is needed to re-build
             # the object
 
@@ -966,11 +902,9 @@ class ParameterBase(Node):
         # a primitive type
 
         try:
-
             return variable.item()
 
         except AttributeError:
-
             return variable
 
 
@@ -1038,20 +972,16 @@ class Parameter(ParameterBase):
         # Set delta if provided, otherwise use default
 
         if delta is not None:
-
             self._delta: float = delta
 
         else:
-
             # Default is 10% of the value, unless the value is zero, in which case the
             # delta is 0.1
 
             if self.value == 0:
-
                 self._delta = 0.1
 
             else:
-
                 self._delta = abs(0.1 * self.value)
 
         # pre-defined prior is no prior
@@ -1060,7 +990,6 @@ class Parameter(ParameterBase):
         # override the default if a prior has been given
 
         if prior is not None:
-
             # Use the property on purpose, so all checks and setups are applied
 
             self.prior = prior
@@ -1110,15 +1039,12 @@ class Parameter(ParameterBase):
         """
 
         if self._transformation is None:
-
             return self._delta
 
         else:
-
             delta_int = None
 
             for i in range(2):
-
                 # Try using the low bound
 
                 low_bound_ext = self.value - self.delta
@@ -1126,7 +1052,6 @@ class Parameter(ParameterBase):
                 # Make sure we are within the margins
 
                 if (self.min_value is None) or (low_bound_ext > self.min_value):
-
                     # Ok, let's use that for the delta
                     low_bound_int = self._transformation.forward(low_bound_ext)
 
@@ -1135,13 +1060,11 @@ class Parameter(ParameterBase):
                     break
 
                 else:
-
                     # Nope, try with the hi bound
 
                     hi_bound_ext = self.value + self._delta
 
                     if (self.max_value is None) or hi_bound_ext < self.max_value:
-
                         # Ok, let's use it
                         hi_bound_int = self._transformation.forward(hi_bound_ext)
                         delta_int = abs(hi_bound_int - self._get_internal_value())
@@ -1149,12 +1072,10 @@ class Parameter(ParameterBase):
                         break
 
                     else:
-
                         # Fix delta
                         self.delta = abs(self.value - self.min_value) / 4.0
 
                         if self.delta == 0:
-
                             # Parameter at the minimum
                             self.delta = abs(self.value - self.max_value) / 4.0
 
@@ -1179,20 +1100,16 @@ class Parameter(ParameterBase):
         """
 
         if prior is None:
-
             # Removing prior
 
             self._prior = None
 
         else:
-
             # Try and call the prior with the current value of the parameter
             try:
-
                 _ = prior(self.value)
 
             except Exception:
-
                 log.exception(
                     "Could not call the provided prior. "
                     + "Is it a function accepting the current value of the parameter?"
@@ -1200,11 +1117,9 @@ class Parameter(ParameterBase):
                 raise NotCallableOrErrorInCall()
 
             try:
-
                 prior.set_units(self.unit, u.dimensionless_unscaled)
 
             except AttributeError:
-
                 log.exception(
                     "It looks like the provided prior is not a astromodels function."
                 )
@@ -1246,7 +1161,6 @@ class Parameter(ParameterBase):
         prior_instance = prior_class()
 
         if self.min_value is None:
-
             log.error(
                 f"Parameter {self.path} does not have a defined minimum. Set one first,"
                 "then re-run set_uninformative_prior"
@@ -1255,13 +1169,10 @@ class Parameter(ParameterBase):
             raise ParameterMustHaveBounds()
 
         else:
-
             try:
-
                 prior_instance.lower_bound = self.min_value
 
             except SettingOutOfBounds:
-
                 log.error(
                     "Cannot use minimum of %s for prior %s"
                     % (self.min_value, prior_instance.name)
@@ -1270,7 +1181,6 @@ class Parameter(ParameterBase):
                 raise SettingOutOfBounds()
 
         if self.max_value is None:
-
             log.error(
                 f"Parameter {self.path} does not have a defined maximum. Set one first,"
                 "then re-run set_uninformative_prior"
@@ -1279,13 +1189,10 @@ class Parameter(ParameterBase):
             raise ParameterMustHaveBounds()
 
         else:  # pragma: no cover
-
             try:
-
                 prior_instance.upper_bound = self.max_value
 
             except SettingOutOfBounds:
-
                 log.error(
                     "Cannot use maximum of %s for prior %s"
                     % (self.max_value, prior_instance.name)
@@ -1294,13 +1201,11 @@ class Parameter(ParameterBase):
                 raise SettingOutOfBounds()
 
         if not np.isfinite(prior_instance.upper_bound.value):
-
             log.error("The parameter %s must have a finite maximum" % self.name)
 
             raise AssertionError()
 
         if not np.isfinite(prior_instance.lower_bound.value):
-
             log.error("The parameter %s must have a finite minimum" % self.name)
 
             raise AssertionError()
@@ -1356,11 +1261,9 @@ class Parameter(ParameterBase):
 
         # Test the law
         try:
-
             _ = law(variable.value)
 
         except Exception:  # pragma: no cover
-
             log.exception("The provided law for the auxiliary variable failed on call")
 
             raise NotCallableOrErrorInCall()
@@ -1373,7 +1276,6 @@ class Parameter(ParameterBase):
         # Now add the nodes
 
         if self._has_child(law.name):
-
             self._remove_child(law.name)
 
         self._add_child(law)
@@ -1393,13 +1295,11 @@ class Parameter(ParameterBase):
         """
 
         if not self.has_auxiliary_variable:
-
             # do nothing, but print a warning
 
             log.warning("Cannot remove a non-existing auxiliary variable")
 
         else:
-
             # Remove the law from the children
 
             self._remove_child(self._aux_variable["law"].name)
@@ -1429,7 +1329,6 @@ class Parameter(ParameterBase):
     def _repr__base(self, rich_output=False):
 
         if not self.has_auxiliary_variable:
-
             representation = (
                 "Parameter %s = %s [%s]\n"
                 "(min_value = %s, max_value = %s, delta = %s, free = %s)"
@@ -1445,11 +1344,9 @@ class Parameter(ParameterBase):
             )
 
             if self._prior is not None:
-
                 representation += " [prior: %s]" % self.prior.name
 
         else:
-
             representation = (
                 "Parameter %s = %s [%s]\n"
                 "(linked to auxiliary variable '%s' with law '%s')"
@@ -1473,17 +1370,14 @@ class Parameter(ParameterBase):
         data["is_normalization"] = self._is_normalization
 
         if minimal:
-
             # No need to add anything
             pass
 
         else:
-
             # In the complete representation we output everything is needed to re-build
             # the object
 
             if self.has_auxiliary_variable:
-
                 # Store the function and the auxiliary variable
 
                 data["value"] = "f(%s)" % self._aux_variable["variable"]._get_path()
@@ -1501,7 +1395,6 @@ class Parameter(ParameterBase):
             data["free"] = self.free
 
             if self.has_prior():
-
                 data["prior"] = {self.prior.name: self.prior.to_dict()}
 
         return data
@@ -1516,7 +1409,6 @@ class Parameter(ParameterBase):
         value = self.value
 
         if (min_value is not None) or (max_value is not None):
-
             # If _value is zero, then std will be zero, which doesn't make sense
             assert value != 0, (
                 "You cannot randomize parameter %s because its value is exactly zero"
@@ -1529,19 +1421,15 @@ class Parameter(ParameterBase):
             std = abs(variance * value)
 
             if min_value is not None:
-
                 a = (min_value - value) / std
 
             else:
-
                 a = -np.inf
 
             if max_value is not None:
-
                 b = (max_value - value) / std
 
             else:
-
                 b = np.inf
 
             sample = scipy.stats.truncnorm.rvs(a, b, loc=value, scale=std, size=1)
@@ -1549,7 +1437,6 @@ class Parameter(ParameterBase):
             if (min_value is not None and sample < min_value) or (
                 max_value is not None and sample > max_value
             ):  # pragma: no cover
-
                 # This should never happen
 
                 raise AssertionError(
@@ -1560,7 +1447,6 @@ class Parameter(ParameterBase):
             return sample[0]
 
         else:
-
             # The parameter has no boundaries
 
             return np.random.normal(value, abs(variance * value))
@@ -1584,7 +1470,7 @@ class IndependentVariable(ParameterBase):
 
     def _repr__base(self, rich_output=False):
 
-        return "IndependentVariable %s = %s\n" "(min_value = %s, max_value = %s)" % (
+        return "IndependentVariable %s = %s\n(min_value = %s, max_value = %s)" % (
             self.name,
             self.value,
             self.min_value,

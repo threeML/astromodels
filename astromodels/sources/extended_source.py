@@ -8,7 +8,6 @@ from astromodels.core.tree import Node
 from astromodels.core.units import get_units
 from astromodels.functions import Constant
 from astromodels.sources.source import Source, SourceType
-
 from astromodels.utils.pretty_list import dict_to_list
 
 log = logging.getLogger(__name__)
@@ -29,7 +28,6 @@ class ExtendedSource(Source, Node):
         current_u = get_units()
 
         if spatial_shape.n_dim == 2:
-
             # Now gather the component(s)
 
             # We need either a single component, or a list of components, but not both
@@ -45,7 +43,6 @@ class ExtendedSource(Source, Node):
             # a default name ("main")
 
             if spectral_shape is not None:
-
                 components = [SpectralComponent("main", spectral_shape, polarization)]
 
             # Components in this case have energy as x and differential flux as y
@@ -56,20 +53,17 @@ class ExtendedSource(Source, Node):
 
             # Now set the units of the components
             for component in components:
-
                 component.shape.set_units(current_u.energy, diff_flux_units)
 
             # Set the units of the brightness
             spatial_shape.set_units(current_u.angle, current_u.angle, u.sr**-1)
 
         elif spatial_shape.n_dim == 3:
-
             # If there is no spectral component then assume that the input is a
             # template, which will provide the spectrum by itself. We just use a
             # renormalization (a bias)
 
             if spectral_shape is None and components is None:
-
                 # This is a template. Add a component which is just a renormalization
 
                 spectral_shape = Constant()
@@ -87,13 +81,11 @@ class ExtendedSource(Source, Node):
                 )
 
             else:
-
                 # the spectral shape has been given, so this is a case where the spatial
                 # template gives an energy-dependent shape and the spectral components
                 # give the spectrum
 
                 if not ((spectral_shape is not None) ^ (components is not None)):
-
                     log.error(
                         "You can provide either a single "
                         "component, or a list of components "
@@ -103,7 +95,6 @@ class ExtendedSource(Source, Node):
                     raise AssertionError()
 
                 if spectral_shape is not None:
-
                     components = [
                         SpectralComponent("main", spectral_shape, polarization)
                     ]
@@ -126,7 +117,6 @@ class ExtendedSource(Source, Node):
                 )
 
         else:
-
             log.error("The spatial shape must have either 2 or 3 dimensions.")
 
             raise RuntimeError()
@@ -181,7 +171,6 @@ class ExtendedSource(Source, Node):
         ]
 
         if isinstance(energies, u.Quantity):
-
             # Slow version with units
 
             # We need to sum like this (slower) because using np.sum will not preserve
@@ -190,7 +179,6 @@ class ExtendedSource(Source, Node):
             differential_flux = sum(results)
 
         else:
-
             # Fast version without units, where x is supposed to be in the same units as
             # currently defined in units.get_units()
 
@@ -204,12 +192,11 @@ class ExtendedSource(Source, Node):
         :param energies: energies (array or float) :return: differential flux
         at given position and energy."""
 
-        assert type(lat) is type(lon) and type(lon) is type(
-            energies
-        ), "Type mismatch in input of call"
+        assert type(lat) is type(lon) and type(lon) is type(energies), (
+            "Type mismatch in input of call"
+        )
 
         if not isinstance(lat, np.ndarray):
-
             lat = np.array(lat, ndmin=1)
             lon = np.array(lon, ndmin=1)
             energies = np.array(energies, ndmin=1)
@@ -221,7 +208,6 @@ class ExtendedSource(Source, Node):
         ]
 
         if isinstance(energies, u.Quantity):
-
             # Slow version with units
 
             # We need to sum like this (slower) because using np.sum will not preserve
@@ -230,7 +216,6 @@ class ExtendedSource(Source, Node):
             differential_flux = sum(results)
 
         else:
-
             # Fast version without units, where x is supposed to be in the same units as
             # currently defined in units.get_units()
 
@@ -239,7 +224,6 @@ class ExtendedSource(Source, Node):
         # Get brightness from spatial model
 
         if self._spatial_shape.n_dim == 2:
-
             brightness = self._spatial_shape(lon, lat)
 
             # In this case the spectrum is the same everywhere
@@ -255,7 +239,6 @@ class ExtendedSource(Source, Node):
             result = (cube.T * brightness).T
 
         else:
-
             result = self._spatial_shape(lon, lat, energies) * differential_flux
 
         # Do not clip the output, otherwise it will not be possible to use ext. sources
@@ -271,17 +254,12 @@ class ExtendedSource(Source, Node):
         """
 
         for component in list(self._components.values()):
-
             for par in list(component.shape.parameters.values()):
-
                 if par.free:
-
                     return True
 
         for par in list(self.spatial_shape.parameters.values()):
-
             if par.free:
-
                 return True
 
         return False
@@ -297,17 +275,12 @@ class ExtendedSource(Source, Node):
         free_parameters = dict()
 
         for component in list(self._components.values()):
-
             for par in list(component.shape.parameters.values()):
-
                 if par.free:
-
                     free_parameters[par.path] = par
 
         for par in list(self.spatial_shape.parameters.values()):
-
             if par.free:
-
                 free_parameters[par.path] = par
 
         return free_parameters
@@ -323,13 +296,10 @@ class ExtendedSource(Source, Node):
         all_parameters = dict()
 
         for component in list(self._components.values()):
-
             for par in list(component.shape.parameters.values()):
-
                 all_parameters[par.path] = par
 
         for par in list(self.spatial_shape.parameters.values()):
-
             all_parameters[par.path] = par
 
         return all_parameters

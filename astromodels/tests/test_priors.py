@@ -1,5 +1,6 @@
-from astromodels.functions.priors import Uniform_prior, Log_uniform_prior, Gaussian
 import numpy as np
+
+from astromodels.functions.priors import Gaussian, Log_uniform_prior, Uniform_prior
 
 
 def test_bounded_prior():

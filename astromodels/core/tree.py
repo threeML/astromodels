@@ -1,10 +1,8 @@
 import logging
-
 from typing import Any
 
 from astromodels.core.node_type import NodeBase
 from astromodels.utils.io import display
-
 from astromodels.utils.valid_variable import is_valid_variable_name
 
 
@@ -24,13 +22,11 @@ log = logging.getLogger(__name__)
 
 
 class Node(NodeBase):
-
     # This apparently dumb constructor is needed otherwise pickle will fail
 
     def __init__(self, name: str):
 
         if not is_valid_variable_name(name):
-
             log.error(
                 "Illegal characters in name %s. You can only use letters and numbers, "
                 "and _" % name
@@ -39,7 +35,6 @@ class Node(NodeBase):
             raise AssertionError()
 
         if not name != "name":
-
             log.error("You cannot call a node 'name', it is reserved.")
 
             raise AssertionError()
@@ -62,7 +57,6 @@ class Node(NodeBase):
         this_dict: dict[str, Any] = dict()
 
         for child in self._get_children():
-
             this_dict[child.name] = child.to_dict(minimal)
 
         return this_dict

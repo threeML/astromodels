@@ -50,7 +50,6 @@ def memoize(method):
     def memoizer(instance, x, *args, **kwargs):
 
         if not _WITH_MEMOIZATION or isinstance(x, u.Quantity):
-
             # Memoization is not active or using units, do not use memoization
 
             return method(instance, x, *args, **kwargs)
@@ -70,11 +69,9 @@ def memoize(method):
         result = _get(key)
 
         if result is not None:
-
             return result
 
         else:
-
             result = method(instance, x, *args, **kwargs)
 
             cache[key] = result
