@@ -6,13 +6,11 @@ import numpy as np
 from astromodels.functions.function import Function1D, FunctionMeta
 
 try:
-
     import pyatomdb
 
     has_atomdb = True
 
 except ImportError:
-
     has_atomdb = False
 
 if has_atomdb:

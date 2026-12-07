@@ -7,17 +7,15 @@ def xspec_abund(command_string=None):
 
     http://heasarc.nasa.gov/xanadu/xspec/manual/XSabund.html
 
-    :param command_string : the command string. If None, returns the
+    :param command_string: the command string. If None, returns the
         current settings, otherwise set to the provided settings
     :return: Either none or the current setting
     """
 
     if command_string is None:
-
         return _xspec.get_xsabund()
 
     else:
-
         _xspec.set_xsabund(command_string)
 
 
@@ -38,19 +36,15 @@ def xspec_cosmo(H0=None, q0=None, lambda_0=None):
     current_settings = _xspec.get_xscosmo()
 
     if (H0 is None) and (q0 is None) and (lambda_0 is None):
-
         return current_settings
 
     else:
-
         # ok, we will see what was changed by the used
 
         user_inputs = [H0, q0, lambda_0]
 
         for i, current_setting in enumerate(current_settings):
-
             if user_inputs[i] is None:
-
                 # the user didn't modify this,
                 # so lets keep what was already set
 
@@ -67,15 +61,13 @@ def xspec_xsect(command_string=None):
 
     http://heasarc.nasa.gov/xanadu/xspec/manual/XSxsect.html
 
-    :param command_string : the command string. If None, returns the
+    :param command_string: the command string. If None, returns the
         current settings, otherwise set to the provided settings
     :return: Either none or the current setting
     """
 
     if command_string is None:
-
         return _xspec.get_xsxsect()
 
     else:
-
         _xspec.set_xsxsect(command_string)

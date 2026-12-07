@@ -6,9 +6,9 @@ __author__ = "giacomov"
 
 import copy
 
+import astropy.units as u
 import numpy as np
 
-import astropy.units as u
 from astromodels.core.model import (
     CannotWriteModel,
     DuplicatedNode,
@@ -172,7 +172,6 @@ def test_constructor_1source():
 
     # Test with a point source with an invalid name
     with pytest.raises(AssertionError):
-
         _ = PointSource("name", 0, 0, Powerlaw())
 
     assert len(m.sources) == 1
@@ -184,7 +183,6 @@ def test_constructor_duplicated_sources():
     pts = _get_point_source()
 
     with pytest.raises(DuplicatedNode):
-
         _ = Model(pts, pts)
 
 
@@ -258,18 +256,15 @@ def test_accessors():
     _ = m["ext_three.Gaussian_on_sphere.lat0"]
 
     for p in m.parameters:
-
         assert isinstance(m[p], Parameter)
 
     # Test __iter__
     for p in m:
-
         assert isinstance(p, Parameter)
 
     # Test __contains__
 
     for p in m:
-
         assert p.path in m
 
 
@@ -280,8 +275,7 @@ def test_accessors_failures():
     m = mg.model
 
     for p in m:
-
-        assert not ((p.path + ".not") in m)
+        assert (p.path + ".not") not in m
 
 
 def test_display():
@@ -297,14 +291,12 @@ def test_display():
     m = Model(PointSource("test", 0.0, 0.0, Powerlaw()))
 
     for parameter in list(m.parameters.values()):
-
         parameter.fix = True
 
     m.display()
 
     # Now display a model without fixed parameters (very unlikely)
     for parameter in list(m.parameters.values()):
-
         parameter.free = True
 
     m.display()
@@ -517,12 +509,10 @@ def test_input_output_basic(tmp_path):
     m.save(temp_file, overwrite=True)
 
     with pytest.raises(ModelFileExists):
-
         m.save(temp_file, overwrite=False)
 
     # Try to write in an impossible location and verify that we throw an exception
     with pytest.raises(CannotWriteModel):
-
         m.save("/dev/null/ciaps", overwrite=True)
 
     # Add a prior to one of the parameters
@@ -787,7 +777,6 @@ def test_add_and_remove_independent_variable():
     m.remove_independent_variable("time")
 
     with pytest.raises(AssertionError):
-
         m.add_independent_variable(Parameter("time", 1.0))
 
     # Try to add it twice, which shouldn't fail
@@ -814,7 +803,6 @@ def test_add_and_remove_independent_variable():
     # Now see if it works
 
     for t in np.linspace(0, 10, 100):
-
         independent_variable.value = t
 
         assert m.one.spectrum.main.Powerlaw.K.value == link_law(t)
@@ -909,7 +897,6 @@ def test_clone_model():
     m2 = clone_model(m1)
 
     for source in m2.sources:
-
         assert source in m1.sources
 
     # Test that changing the parameter in one model does not changes the other
@@ -961,16 +948,13 @@ def test_model_parser(tmp_path):
     _ = ModelParser(tmp_path / "__test.yml")
 
     with pytest.raises(ModelIOError):
-
         _ = ModelParser("__not_existing.yml")
 
     # Corrupt the yaml file
     with open(tmp_path / "__test.yml", "a") as f:
-
         f.write("this is made to break the yaml parser")
 
     with pytest.raises(ModelYAMLError):
-
         _ = ModelParser(tmp_path / "__test.yml")
 
     os.remove(tmp_path / "__test.yml")
@@ -1006,9 +990,7 @@ def test_time_domain_integration():
 
     energies = np.linspace(1, 10, 10)
 
-    results = m.get_point_source_fluxes(
-        0, energies, tag=(time, 0, 10)
-    )  # type: np.ndarray
+    results = m.get_point_source_fluxes(0, energies, tag=(time, 0, 10))
 
     assert np.all(results == 1.0)
 
@@ -1039,9 +1021,7 @@ def test_time_domain_integration():
     line2.a = 1.0
     line2.b = 1.0
 
-    results = m.get_point_source_fluxes(
-        0, energies, tag=(time, 0, 10)
-    )  # type: np.ndarray
+    results = m.get_point_source_fluxes(0, energies, tag=(time, 0, 10))
 
     # Compare with analytical result
     def F(x):

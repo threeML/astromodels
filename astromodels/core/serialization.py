@@ -6,11 +6,9 @@ __all__ = []
 
 # copyreg is called copy_reg in python2
 try:
-
     import copyreg  # py3
 
 except ImportError:
-
     import copyreg as copyreg  # py2
 
 

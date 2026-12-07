@@ -42,7 +42,6 @@ HEASOFT_TO_XSPEC = {
 
 
 class My_build_ext(_build_ext):
-
     def finalize_options(self):
 
         _build_ext.finalize_options(self)
@@ -188,53 +187,44 @@ def find_library(library_root, additional_places=None):
     first_guess = ctypes.util.find_library(library_root)
 
     if first_guess is not None and library_root == "gfortran":
-
         # Found in one of the system paths
 
         if sys.platform.lower().find("linux") >= 0:
-
             # On linux the linker already knows about these paths, so we
             # can return None as path
 
             return sanitize_lib_name(first_guess), None, None
 
         elif sys.platform.lower().find("darwin") >= 0:
-
             # On Mac we still need to return the path, because the linker sometimes
             # does not look into it
 
             return sanitize_lib_name(first_guess), os.path.dirname(first_guess), None
 
         else:
-
             # Windows is not supported
 
             raise NotImplementedError("Platform %s is not supported" % sys.platform)
 
     else:
-
         # could not find it. Let's examine LD_LIBRARY_PATH or DYLD_LIBRARY_PATH
         # (if they sanitize_lib_name(first_guess), are not defined, possible_locations
         # will become [""] which will be handled by the next loop)
 
         if sys.platform.lower().find("linux") >= 0:
-
             # Unix / linux
 
             possible_locations = os.environ.get("LD_LIBRARY_PATH", "").split(":")
 
         elif sys.platform.lower().find("darwin") >= 0:
-
             # Mac
 
             possible_locations = os.environ.get("DYLD_LIBRARY_PATH", "").split(":")
 
         else:
-
             raise NotImplementedError("Platform %s is not supported" % sys.platform)
 
         if additional_places is not None:
-
             possible_locations.extend(additional_places)
 
         # Now look into the search paths
@@ -244,7 +234,6 @@ def find_library(library_root, additional_places=None):
         library_full_path = None
 
         for search_path in possible_locations:
-
             if search_path == "":
                 # This can happen if there are more than one :, or if nor
                 # LD_LIBRARY_PATH nor DYLD_LIBRARY_PATH are defined (because of
@@ -255,13 +244,11 @@ def find_library(library_root, additional_places=None):
             results = glob.glob(os.path.join(search_path, f"lib{library_root}*"))
 
             if len(results) >= 1:
-
                 # Results contain things like libXS.so, libXSPlot.so, libXSpippo.so
                 # If we are looking for libXS.so, we need to make sure that we get the
                 # right one!
 
                 for result in results:
-
                     if (
                         re.match(
                             f"lib{library_root}" + r"[\-_\.]([0-9])*\d*(\.[0-9]\d*)*",
@@ -269,11 +256,9 @@ def find_library(library_root, additional_places=None):
                         )
                         is None
                     ):
-
                         continue
 
                     else:
-
                         # FOUND IT
 
                         # This is the full path of the library, like
@@ -286,18 +271,15 @@ def find_library(library_root, additional_places=None):
                         break
 
             else:
-
                 continue
 
             if library_name is not None:
                 break
 
         if library_name is None:
-
             return None, None, None
 
         else:
-
             # Sanitize the library name to get from the fully-qualified path
             # to just the library name (/usr/lib/libgfortran.so.3.0 becomes
             # gfortran)
@@ -387,24 +369,20 @@ def setup_xspec():
     conda_prefix = os.environ.get("CONDA_PREFIX")
 
     if skip_xspec is not None:
-
         print(
             "The SKIP_XSPEC env variable was set. Xspec support will not be installed."
         )
         return None
 
     if headas_root is None:
-
         # See, maybe we are running in Conda
 
         if conda_prefix is None:
-
             # Maybe this is a Conda build
 
             conda_prefix = os.environ.get("PREFIX")
 
         if conda_prefix is not None:
-
             # Yes, this is Conda
             # Let's see if the package xspec-modelsonly has been installed by checking
             # whether one of the Xspec libraries exists within conda
@@ -414,7 +392,6 @@ def setup_xspec():
             )
 
             if this_lib is None:
-
                 # No, there is no library in Conda
                 msg = "No xspec-modelsonly package has been installed in Conda. Xspec"
                 msg += " support will not be installed"
@@ -439,7 +416,6 @@ def setup_xspec():
                 # headas_root = conda_prefix
 
         else:
-
             print("No HEADAS env. variable set. Xspec support will not be installed ")
 
             return None
@@ -456,11 +432,9 @@ def setup_xspec():
     xspec_version = get_xspec_conda_version()
 
     if xspec_version is not None:
-
         print("Found XSPEC version %s in Conda" % xspec_version)
 
     else:
-
         print("No XSPEC installation found in Conda")
         print("Xspec was likely compiled from source.")
 
@@ -479,7 +453,6 @@ def setup_xspec():
             xspec_version = _default_xspec_version
 
         else:
-
             print(f"You have specified the XSPEC version {xspec_version}")
 
     xspec_version = packaging_version.Version(xspec_version)
@@ -510,7 +483,6 @@ def setup_xspec():
         (13, 0, 0),
         (13, 0, 1),
     ]:
-
         version = "{}.{}.{}".format(major, minor, patch)
 
         macro = "XSPEC_{}_{}_{}".format(major, minor, patch)
@@ -551,19 +523,16 @@ def setup_xspec():
     extra_objects = []  # For libraries without unversioned symlinks
 
     for lib_root in libraries_root:
-
         this_library, this_library_path, full_lib_path = find_library(
             lib_root, additional_places=[os.path.join(headas_root, "lib")]
         )
 
         if this_library is None:
-
             raise IOError(
                 "Could not find library %s. Impossible to compile Xspec" % lib_root
             )
 
         else:
-
             print("Found library %s in %s" % (this_library, this_library_path))
 
             if full_lib_path is not None:
@@ -589,7 +558,6 @@ def setup_xspec():
     header_paths = []
 
     if library_dirs:
-
         # grab it from the lib assuming that it is one up
         xspec_path, _ = os.path.split(library_dirs[0])
         include_path = os.path.join(xspec_path, "include")
@@ -599,7 +567,6 @@ def setup_xspec():
     # let's be sure to add the conda include directory
 
     if conda_prefix is not None:
-
         conda_include_path = os.path.join(conda_prefix, "include")
         header_paths.append(conda_include_path)
 
@@ -608,7 +575,6 @@ def setup_xspec():
     xspec_headers_path = os.environ.get("XSPEC_INC_PATH")
 
     if xspec_headers_path is not None:
-
         print("You have set XSPEC_INC_PATH=%s" % xspec_headers_path)
 
         header_paths.append(xspec_headers_path)
@@ -620,7 +586,6 @@ def setup_xspec():
 
     print("header paths:")
     for h in header_paths:
-
         print(f"{h}")
 
     # Configure the variables to build the external module with the C/C++ wrapper

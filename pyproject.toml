@@ -46,7 +46,7 @@
     ]
 
 [project.optional-dependencies]
-    tests = ["pytest","pytest-codecov"]
+    tests = ["pytest","pytest-codecov","pytest-xdist"]
     docs = [
 	"sphinx>=1.4",
 	"sphinx_rtd_theme",
@@ -86,3 +86,39 @@ markers = [
     "slow: slow tests",
 ]
 
+[tool.ruff]
+line-length = 88
+force-exclude = true
+
+extend-exclude = [
+    ".eggs",
+    ".git",
+    "docs",
+    "scripts",
+    "ci",
+    "build",
+    "dist",
+    ".ipynb_checkpoints",
+]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I"]
+ignore = ["E203", "E701", "E741"]
+
+# Avoid conflicts with the formatter
+extend-ignore = ["W191", "E111", "E114", "E117"]
+
+# Allow all safe automatic fixes
+fixable = ["ALL"]
+unfixable = []
+
+[tool.ruff.lint.per-file-ignores]
+"*__init__.py" = ["F401"]
+"astromodels/xspec/__init__.py" = ["F401", "F403"]
+"astromodels/core/parameter.py" = ["F401"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"

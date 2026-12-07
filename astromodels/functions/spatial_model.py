@@ -156,7 +156,7 @@ class ModelFactory:
         :param grid: Array of allowed values for the paremter
         :raises AssertionError: Check that the parameter is part of the model
         :raises AssertionError: Ensure all parameter values in the grid are
-        non-repeating
+            non-repeating
         """
 
         if parameter_name not in self._parameters_grids:
@@ -190,10 +190,11 @@ class ModelFactory:
 
         :param fits_file: FITS file with 3D mapcube
         :param ihdu: Path to primary HDU, defaults to 0
-        :raises IncompleteGrid: Check if the grid is not filled with strange values
+        :raises astromodels.functions.template_model.IncompleteGrid:
+            If a grid has not been defined for every parameter.
         :raises RuntimeError: Checks that a FITS file was provided
         :raises AssertionError: Ensure we have the right number of parameters as
-        provided in the define_parameter_grid method
+            provided in the define_parameter_grid method
         :return: none
         """
 
@@ -306,7 +307,7 @@ class ModelFactory:
         """Save the table into a file for later usage with SpatialModel.
 
         :param overwrite: Allows the overwriting of an already existing file,
-        defaults to False
+            defaults to False
         :raises AssertionError: Raised if there are any strange values within the table
         :raises IOError: Raised if the filed exists and deleting it not permitted
         :raises IOError: Raised if the filed exists and overriting it is not enabled
@@ -932,8 +933,8 @@ class HaloModel(Function3D, metaclass=FunctionMeta):
     def get_boundaries(self) -> tuple[tuple[float, float], tuple[float, float]]:
         """Get the boundaries of the template
 
-        :return: Boundaries of template for (min longitude, max longtiude),
-        (min latitude, max latitude)
+        :return: Boundaries of template for (min longitude, max longitude),
+            (min latitude, max latitude)
         """
         min_longitude: float = self.ramin
         max_longitude: float = self.ramax

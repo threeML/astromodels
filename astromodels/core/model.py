@@ -1,6 +1,5 @@
 import logging
 
-
 __author__ = "giacomov"
 
 import os
@@ -24,7 +23,6 @@ from astromodels.sources import (
     SourceType,
 )
 from astromodels.utils.disk_usage import disk_usage
-
 from astromodels.utils.long_path_formatter import long_path_formatter
 
 log = logging.getLogger(__name__)
@@ -55,7 +53,6 @@ class CannotWriteModel(IOError):
 
 
 class ModelInternalError(ValueError):
-
     pass
 
 
@@ -77,11 +74,9 @@ class _LinkedFunctionContainer:
         output = pd.DataFrame.from_dict(this_dict)
 
         if rich:
-
             return output._repr_html_()
 
         else:
-
             return output.__repr__()
 
 
@@ -108,7 +103,6 @@ class Model(Node):
         # Loop over the provided sources and process them
 
         for source in sources:
-
             self._add_source(source)
 
         # Now make the list of all the existing parameters
@@ -131,13 +125,10 @@ class Model(Node):
         """
 
         try:
-
             self._add_child(source)
 
         except AttributeError:
-
             if isinstance(source, Source):
-
                 log.error(
                     f"More than one source with the name '{source.name}'. You cannot "
                     "use the same name for multiple sources"
@@ -146,26 +137,21 @@ class Model(Node):
                 raise DuplicatedNode()
 
             else:  # pragma: no cover
-
                 raise
 
         # Now see if this is a point or extended source, and add them to the
         # appropriate dictionary
 
         if source.source_type == SourceType.POINT_SOURCE:
-
             self._point_sources[source.name] = source
 
         elif source.source_type == SourceType.EXTENDED_SOURCE:
-
             self._extended_sources[source.name] = source
 
         elif source.source_type == SourceType.PARTICLE_SOURCE:
-
             self._particle_sources[source.name] = source
 
         else:  # pragma: no cover
-
             raise InvalidInput(
                 "Input sources must be either a point source or an extended source"
             )
@@ -177,7 +163,6 @@ class Model(Node):
         """
 
         if source_name not in self.sources:
-
             log.error(f"Source {source_name} is not part of the current model")
 
             raise AssertionError()
@@ -185,15 +170,12 @@ class Model(Node):
         source = self.sources.pop(source_name)
 
         if source.source_type == SourceType.POINT_SOURCE:
-
             self._point_sources.pop(source.name)
 
         elif source.source_type == SourceType.EXTENDED_SOURCE:
-
             self._extended_sources.pop(source.name)
 
         elif source.source_type == SourceType.PARTICLE_SOURCE:
-
             self._particle_sources.pop(source.name)
 
         self._remove_child(source_name)
@@ -237,9 +219,7 @@ class Model(Node):
         free_parameters_dictionary: dict[str, Parameter] = dict()
 
         for parameter_name, parameter in list(self._parameters.items()):
-
             if parameter.free:
-
                 free_parameters_dictionary[parameter_name] = parameter
 
         return free_parameters_dictionary
@@ -275,9 +255,7 @@ class Model(Node):
         linked_parameter_dictionary: dict[str, Parameter] = dict()
 
         for parameter_name, parameter in list(self._parameters.items()):
-
             if parameter.has_auxiliary_variable:
-
                 linked_parameter_dictionary[parameter_name] = parameter
 
         return linked_parameter_dictionary
@@ -299,21 +277,15 @@ class Model(Node):
         linked_functions = []
 
         for function in self._get_all_functions():
-
             if "composite" in function._children:
-
                 data = function.to_dict()["composite"]
 
                 # this is a composite
 
                 if "external_functions" in data:
-
                     for k, v in data["external_functions"].items():
-
                         if v:
-
                             for name, path in v.items():
-
                                 tmp = _LinkedFunctionContainer(
                                     function_name=function.path,
                                     linked_path=path,
@@ -322,13 +294,10 @@ class Model(Node):
 
                                 linked_functions.append(tmp)
             else:
-
                 data = function.to_dict()[function.shape.name]
 
                 if "external_functions" in data:
-
                     for name, path in data["external_functions"].items():
-
                         tmp = _LinkedFunctionContainer(
                             function_name=function.path,
                             linked_path=path,
@@ -343,7 +312,6 @@ class Model(Node):
         all_functions = []
 
         for source_name, source in self.sources.items():
-
             # look at the spectrum node
 
             all_functions.extend(source.spectrum._get_children())
@@ -360,7 +328,6 @@ class Model(Node):
         """
 
         if not len(values) == len(self.free_parameters):
-
             log.error(
                 f"tried to pass {len(values)} parameters but need"
                 f" {len(self.free_parameters)}"
@@ -369,7 +336,6 @@ class Model(Node):
             raise AssertionError()
 
         for parameter, this_value in zip(list(self.free_parameters.values()), values):
-
             parameter.value = this_value
 
     def __getitem__(self, path: str):
@@ -394,15 +360,12 @@ class Model(Node):
         """
 
         try:
-
             _ = self._get_child_from_path(path)
 
         except (AttributeError, KeyError, TypeError):
-
             return False
 
         else:
-
             return True
 
     def __iter__(self):
@@ -420,7 +383,6 @@ class Model(Node):
         """
 
         for parameter in self.parameters:
-
             yield self.parameters[parameter]
 
     @property
@@ -463,7 +425,6 @@ class Model(Node):
             self.extended_sources,
             self.particle_sources,
         ):
-
             sources.update(d)
 
         return sources
@@ -512,16 +473,13 @@ class Model(Node):
         unlinked_parameters = dict()
 
         for par in self.linked_parameters.values():
-
             target = par._aux_variable["variable"]
 
             if target.path in tempmodel:
-
                 unlinked_parameters[par.name] = par
                 self.unlink(par)
 
         if warn and unlinked_parameters:
-
             log.warning(
                 f"The following {len(unlinked_parameters)} parameters that were linked"
                 f" to source {source_name}"
@@ -545,7 +503,6 @@ class Model(Node):
             raise AssertionError()
 
         if self._has_child(variable.name):
-
             self._remove_child(variable.name)
 
         self._add_child(variable)
@@ -575,19 +532,16 @@ class Model(Node):
         """
 
         if not isinstance(parameter, Parameter):
-
             log.error("Variable must be an instance of IndependentVariable")
 
             raise AssertionError()
 
         if self._has_child(parameter.name):
-
             # Remove it from the children only if it is a Parameter instance, otherwise
             # don't, which will make the _add_child call fail (which is the expected
             # behaviour! You shouldn't call two children with the same name)
 
             if isinstance(self._get_child(parameter.name), Parameter):
-
                 log.warning(
                     f"External parameter {parameter.name} already exist in the model."
                     " Overwriting it..."
@@ -630,7 +584,6 @@ class Model(Node):
 
         for param_1 in parameter_1_list:
             if param_1.path not in self:
-
                 msg = f"Parameter {param_1.path} is not contained in this model"
 
                 log.error(msg)
@@ -638,7 +591,6 @@ class Model(Node):
                 raise AssertionError(msg)
 
         if parameter_2.path not in self:
-
             msg = f"Parameter{parameter_2.path} is not contained in this model"
 
             log.error(msg)
@@ -681,9 +633,7 @@ class Model(Node):
                 param.remove_auxiliary_variable()
 
             else:
-
                 with warnings.catch_warnings():
-
                     warnings.simplefilter("always", RuntimeWarning)
 
                     log.warning("Parameter %s has no link to be removed." % param.path)
@@ -691,7 +641,7 @@ class Model(Node):
     def display(self, complete: bool = False) -> None:
         """Display information about the point source.
 
-        :param complete : if True, displays also information on fixed
+        :param complete: if True, displays also information on fixed
             parameters
         :return: (none)
         """
@@ -711,11 +661,9 @@ class Model(Node):
     def _repr__base(self, rich_output=False):
 
         if rich_output:
-
             new_line = "<br>"
 
         else:
-
             new_line = "\n"
 
         # Table with the summary of the various kind of sources
@@ -747,7 +695,6 @@ class Model(Node):
 
         # Summary of free parameters
         if len(free_parameters) > 0:
-
             parameter_dict = dict()
 
             for parameter_name, parameter in list(free_parameters.items()):
@@ -755,11 +702,9 @@ class Model(Node):
 
                 # Generate table with only a minimal set of info
                 if rich_output:
-
                     this_name = long_path_formatter(parameter_name, 70)
 
                 else:
-
                     # In a terminal we need to use less characters
 
                     this_name = long_path_formatter(parameter_name, 40)
@@ -768,7 +713,6 @@ class Model(Node):
                 parameter_dict[this_name] = dict()
 
                 for key in ["value", "unit", "min_value", "max_value"]:
-
                     parameter_dict[this_name][key] = d[key]
 
             free_parameters_summary = pd.DataFrame.from_dict(parameter_dict).T
@@ -778,26 +722,20 @@ class Model(Node):
             ]
 
         else:
-
             free_parameters_summary = pd.DataFrame()
 
         if len(parameters) - len(free_parameters) - len(linked_parameters) > 0:
-
             fixed_parameter_dict = dict()
 
             for parameter_name, parameter in list(parameters.items()):
-
                 if parameter.free or parameter_name in linked_parameters:
-
                     continue
 
                 # Generate table with only a minimal set of info
                 if rich_output:
-
                     this_name = long_path_formatter(parameter_name, 70)
 
                 else:
-
                     # In a terminal we need to use less characters
 
                     this_name = long_path_formatter(parameter_name, 40)
@@ -806,7 +744,6 @@ class Model(Node):
                 fixed_parameter_dict[this_name] = dict()
 
                 for key in ["value", "unit", "min_value", "max_value"]:
-
                     fixed_parameter_dict[this_name][key] = d[key]
 
             fixed_parameters_summary = pd.DataFrame.from_dict(fixed_parameter_dict).T
@@ -817,7 +754,6 @@ class Model(Node):
             ]
 
         else:
-
             fixed_parameters_summary = pd.DataFrame()
 
         # Summary of linked parameters
@@ -825,9 +761,7 @@ class Model(Node):
         linked_frames = []
 
         if linked_parameters:
-
             for parameter_name, parameter in list(linked_parameters.items()):
-
                 parameter_dict = dict()
 
                 # Generate table with only a minimal set of info
@@ -848,7 +782,6 @@ class Model(Node):
                 linked_frames.append(this_parameter_frame)
 
         else:
-
             # No linked parameters
 
             pass
@@ -857,18 +790,14 @@ class Model(Node):
 
         # Summary of free parameters
         if len(properties) > 0:
-
             property_dict = dict()
 
             for property_name, prop in properties.items():
-
                 # Generate table with only a minimal set of info
                 if rich_output:
-
                     this_name = long_path_formatter(property_name, 70)
 
                 else:
-
                     # In a terminal we need to use less characters
 
                     this_name = long_path_formatter(property_name, 40)
@@ -877,7 +806,6 @@ class Model(Node):
                 property_dict[this_name] = dict()
 
                 for key in ["value", "allowed values"]:
-
                     property_dict[this_name][key] = d[key]
 
             properties_summary = pd.DataFrame.from_dict(property_dict).T
@@ -886,7 +814,6 @@ class Model(Node):
             properties_summary = properties_summary[["value", "allowed values"]]
 
         else:
-
             properties_summary = pd.DataFrame()
 
         empty_frame = "(none)%s" % new_line
@@ -896,11 +823,9 @@ class Model(Node):
         independent_v_frames = []
 
         if self._independent_variables:
-
             for variable_name, variable_instance in list(
                 self._independent_variables.items()
             ):
-
                 v_dict = dict()
 
                 # Generate table with only a minimal set of info
@@ -917,110 +842,85 @@ class Model(Node):
                 independent_v_frames.append(this_v_frame)
 
         else:
-
             # No independent variables
 
             pass
 
         if rich_output:
-
             source_summary_representation = sources_summary._repr_html_()
 
             if free_parameters_summary.empty:
-
                 free_parameters_representation = empty_frame
 
             else:
-
                 free_parameters_representation = free_parameters_summary._repr_html_()
 
             if len(linked_frames) == 0:
-
                 linked_summary_representation = empty_frame
 
             else:
-
                 linked_summary_representation = ""
 
                 for linked_frame in linked_frames:
-
                     linked_summary_representation += linked_frame._repr_html_()
                     linked_summary_representation += new_line
 
             if properties_summary.empty:
-
                 properties_representation = empty_frame
 
             else:
-
                 properties_representation = properties_summary._repr_html_()
 
             if len(linked_functions) == 0:
-
                 linked_function_summary_representation = empty_frame
 
             else:
-
                 linked_function_summary_representation = ""
 
                 for linked_function in linked_functions:
-
                     linked_function_summary_representation += linked_function.output(
                         rich=True
                     )
                     linked_function_summary_representation += new_line
 
             if len(independent_v_frames) == 0:
-
                 independent_v_representation = empty_frame
 
             else:
-
                 independent_v_representation = ""
 
                 for v_frame in independent_v_frames:
-
                     independent_v_representation += v_frame._repr_html_()
                     independent_v_representation += new_line
 
             if fixed_parameters_summary.empty:
-
                 fixed_parameters_representation = empty_frame
 
             else:
-
                 fixed_parameters_representation = fixed_parameters_summary._repr_html_()
 
         else:
-
             source_summary_representation = sources_summary.__repr__()
 
             if free_parameters_summary.empty:
-
                 free_parameters_representation = empty_frame
 
             else:
-
                 free_parameters_representation = free_parameters_summary.__repr__()
 
             if properties_summary.empty:
-
                 properties_representation = empty_frame
 
             else:
-
                 properties_representation = properties_summary.__repr__()
 
             if len(linked_frames) == 0:
-
                 linked_summary_representation = empty_frame
 
             else:
-
                 linked_summary_representation = ""
 
                 for linked_frame in linked_frames:
-
                     linked_summary_representation += linked_frame.__repr__()
                     linked_summary_representation += "%s%s" % (
                         new_line,
@@ -1028,15 +928,12 @@ class Model(Node):
                     )
 
             if len(linked_functions) == 0:
-
                 linked_function_summary_representation = empty_frame
 
             else:
-
                 linked_function_summary_representation = ""
 
                 for linked_function in linked_functions:
-
                     linked_function_summary_representation += linked_function.output(
                         rich=False
                     )
@@ -1046,15 +943,12 @@ class Model(Node):
                     )
 
             if len(independent_v_frames) == 0:
-
                 independent_v_representation = empty_frame
 
             else:
-
                 independent_v_representation = ""
 
                 for v_frame in independent_v_frames:
-
                     independent_v_representation += v_frame.__repr__()
                     independent_v_representation += "%s%s" % (
                         new_line,
@@ -1062,11 +956,9 @@ class Model(Node):
                     )
 
             if fixed_parameters_summary.empty:
-
                 fixed_parameters_representation = empty_frame
 
             else:
-
                 fixed_parameters_representation = fixed_parameters_summary.__repr__()
 
         # Build the representation
@@ -1074,11 +966,9 @@ class Model(Node):
         representation = "Model summary:%s" % (new_line)
 
         if not rich_output:
-
             representation += "==============%s%s" % (new_line, new_line)
 
         else:
-
             representation += new_line
 
         # Summary on sources
@@ -1096,11 +986,9 @@ class Model(Node):
         )
 
         if not rich_output:
-
             representation += "--------------------%s%s" % (new_line, new_line)
 
         else:
-
             representation += new_line
 
         representation += free_parameters_representation
@@ -1118,22 +1006,18 @@ class Model(Node):
         )
 
         if self._complete_display:
-
             if not rich_output:
-
                 representation += "---------------------%s%s" % (
                     new_line,
                     new_line,
                 )
 
             else:
-
                 representation += new_line
 
             representation += fixed_parameters_representation
 
         else:
-
             representation += (
                 "(abridged. Use complete=True to see all fixed parameters)%s" % new_line
             )
@@ -1149,11 +1033,9 @@ class Model(Node):
         )
 
         if not rich_output:
-
             representation += "--------------------%s%s" % (new_line, new_line)
 
         else:
-
             representation += new_line
 
         representation += properties_representation
@@ -1169,14 +1051,12 @@ class Model(Node):
         )
 
         if not rich_output:
-
             representation += "----------------------%s%s" % (
                 new_line,
                 new_line,
             )
 
         else:
-
             representation += new_line
 
         representation += linked_summary_representation
@@ -1186,14 +1066,12 @@ class Model(Node):
         representation += "%sIndependent variables:%s" % (new_line, new_line)
 
         if not rich_output:
-
             representation += "----------------------%s%s" % (
                 new_line,
                 new_line,
             )
 
         else:
-
             representation += new_line
 
         representation += independent_v_representation
@@ -1207,14 +1085,12 @@ class Model(Node):
         )
 
         if not rich_output:
-
             representation += "----------------------%s%s" % (
                 new_line,
                 new_line,
             )
 
         else:
-
             representation += new_line
 
         representation += linked_function_summary_representation
@@ -1230,32 +1106,25 @@ class Model(Node):
         # Add the types to the sources
 
         for key in list(data.keys()):
-
             try:
-
                 element = self._get_child(key)
 
             except KeyError:  # pragma: no cover
-
                 raise RuntimeError("Source %s is unknown" % key)
 
             else:
-
                 # There are three possible cases. Either the element is a source, or it
                 # is an independent variable, or a parameter
 
                 if hasattr(element, "source_type"):
-
                     # Change the name of the key adding the source type
 
                     data["%s (%s)" % (key, element.source_type)] = data.pop(key)
 
                 elif isinstance(element, IndependentVariable):
-
                     data["%s (%s)" % (key, "IndependentVariable")] = data.pop(key)
 
                 elif isinstance(element, Parameter):
-
                     data["%s (%s)" % (key, "Parameter")] = data.pop(key)
 
                 # elif isinstance(element, FunctionProperty):
@@ -1263,7 +1132,6 @@ class Model(Node):
                 #     data["%s (%s)" % (key, "FunctionProperty")] = data.pop(key)
 
                 else:  # pragma: no cover
-
                     raise ModelInternalError("Found an unknown class at the top level")
 
         return data
@@ -1272,7 +1140,6 @@ class Model(Node):
         """Save the model to disk."""
 
         if os.path.exists(output_file) and overwrite is False:
-
             raise ModelFileExists(
                 "The file %s exists already. If you want to overwrite it, use the "
                 "'overwrite=True' options as 'model.save(\"%s\", overwrite=True)'. "
@@ -1280,25 +1147,21 @@ class Model(Node):
             )
 
         else:
-
             data = self.to_dict_with_types()
 
             # Write it to disk
 
             try:
-
                 # Get the YAML representation of the data
 
                 representation = my_yaml.dump(data, default_flow_style=False)
 
                 with open(output_file, "w+") as f:
-
                     # Add a new line at the end of each voice (just for clarity)
 
                     f.write(representation.replace("\n", "\n\n"))
 
             except OSError:
-
                 raise CannotWriteModel(
                     os.path.dirname(os.path.abspath(output_file)),
                     "Could not write model file %s. Check your permissions to write or"
@@ -1391,17 +1254,14 @@ class Model(Node):
     def is_inside_any_extended_source(self, j2000_ra: float, j2000_dec: float) -> bool:
 
         for ext_source in list(self.extended_sources.values()):
-
             (ra_min, ra_max), (dec_min, dec_max) = ext_source.get_boundaries()
 
             # Transform from the 0...360 convention to the -180..180 convention, so that
             # the comparison is easier
             if ra_min > 180:
-
                 ra_min = -(360 - ra_min)
 
             if ra_min <= j2000_ra <= ra_max and dec_min <= j2000_dec <= dec_max:
-
                 return True
 
         # If we are here, it means that no extended source contains the provided
@@ -1441,7 +1301,6 @@ class Model(Node):
         fluxes = []
 
         for src in self._point_sources:
-
             fluxes.append(self._point_sources[src](energies))
 
         return np.sum(fluxes, axis=0)

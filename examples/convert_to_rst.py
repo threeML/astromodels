@@ -13,7 +13,6 @@ import subprocess
 notebooks = glob.glob("*.ipynb")
 
 for nb in notebooks:
-
     root = nb.split(".")[0]
 
     cmd_line = "ipython nbconvert --to rst %s" % (nb)
@@ -26,7 +25,6 @@ for nb in notebooks:
     # under ../doc
 
     try:
-
         os.remove("../doc/%s.rst" % root)
 
     except Exception as e:
@@ -36,16 +34,13 @@ for nb in notebooks:
     files_dir = "%s_files" % root
 
     try:
-
         shutil.rmtree("../doc/%s" % files_dir)
 
     except Exception as e:
-
         print(f"Could not rmtree {files_dir}, failed with {e}")
         pass
 
     shutil.move("%s.rst" % root, "../doc")
 
     if os.path.exists(files_dir):
-
         shutil.move(files_dir, "../doc")

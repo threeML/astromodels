@@ -1,3 +1,5 @@
+from importlib.util import find_spec
+
 import astropy.io.fits as fits
 import astropy.units as u
 import numpy as np
@@ -10,8 +12,6 @@ from astromodels.core.spectral_component import SpectralComponent
 from astromodels.functions import Gaussian_on_sphere, Log_parabola, Powerlaw
 from astromodels.functions.function import _known_functions
 from astromodels.sources.extended_source import ExtendedSource
-
-from importlib.util import find_spec
 
 if find_spec("mhealpy") is not None:
     has_mhealpy = True
@@ -100,13 +100,11 @@ def test_constructor():
 
     # This should throw an error as we are using Powerlaw instead of Powerlaw()
     with pytest.raises(RuntimeError):
-
         _ = ExtendedSource("my_source", Gaussian_on_sphere, Powerlaw)
 
     # This should throw an error because we should use a 2D function for the spatial
     # shape
     with pytest.raises(RuntimeError):
-
         _ = ExtendedSource("my_source", Powerlaw(), Powerlaw())
 
     # Init with RA, Dec
@@ -141,7 +139,6 @@ def test_call(tmp_path):
         print("testing %s ..." % name)
 
         if not name.startswith("SpatialTemplate_2D"):
-
             shape = class_type()
             source = ExtendedSource("test_source_%s" % name, shape, components=[c1, c2])
 
@@ -190,7 +187,6 @@ def test_call(tmp_path):
         assert np.all(np.abs(total - spectrum * spatial) == 0)
 
     for key in _known_functions:
-
         if key in ["Latitude_galactic_diffuse", "TestFunc2D"]:
             # not testing latitude galactic diffuse for now.
             continue
@@ -198,11 +194,9 @@ def test_call(tmp_path):
         this_function = _known_functions[key]
 
         if key in ["SpatialTemplate_2D", "SpatialTemplate_2D_Healpix"]:
-
             test_one(this_function, key)
 
         elif this_function._n_dim == 2 and not this_function().is_prior:
-
             test_one(this_function, key)
 
     with pytest.raises(AssertionError):
@@ -231,7 +225,6 @@ def test_call_with_units(tmp_path):
         print("testing %s ..." % name)
 
         if not name.startswith("SpatialTemplate_2D"):
-
             shape = class_type()
             source = ExtendedSource(
                 "test_source_%s" % name,
@@ -313,7 +306,6 @@ def test_call_with_units(tmp_path):
         assert np.all(np.abs(total - new_total) == 0)
 
     for key in _known_functions:
-
         if key in ["Latitude_galactic_diffuse"]:
             # not testing latitude galactic diffuse for now.
             continue
@@ -321,11 +313,9 @@ def test_call_with_units(tmp_path):
         this_function = _known_functions[key]
 
         if key in ["SpatialTemplate_2D", "SpatialTemplate_2D_Healpix"]:
-
             test_one(this_function, key)
 
         elif this_function._n_dim == 2 and not this_function().is_prior:
-
             test_one(this_function, key)
 
     with pytest.raises(AssertionError):

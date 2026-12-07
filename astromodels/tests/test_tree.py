@@ -50,7 +50,6 @@ def test_constructor():
     assert n.name == "node1"
 
     with pytest.raises(TypeError):
-
         _ = Node()
 
     clean()
@@ -175,7 +174,6 @@ def test_remove_child():
     n = Node("node")
 
     for i in range(1000):
-
         t._add_child(n)
 
         assert t._get_child("node") == n
@@ -195,7 +193,6 @@ def test_remove_child():
     n = Node("node")
 
     for i in range(1000):
-
         t._add_child(n)
 
         assert t._get_child("node") == n

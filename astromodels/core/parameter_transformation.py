@@ -42,7 +42,6 @@ class LogarithmicTransformation(ParameterTransformation):
         #  Throw an error if taking the logarithm of a negative number (or nan)
 
         with np.errstate(invalid="raise"):
-
             # math is 4 times faster than numpy here
             res = _log10(external_value)
 
@@ -66,9 +65,7 @@ def get_transformation(transformation_name):
     """
 
     if transformation_name not in _known_transformations:
-
         raise ValueError("Transformation %s is not known" % transformation_name)
 
     else:
-
         return _known_transformations[transformation_name]()

@@ -13,13 +13,11 @@ from rich.theme import Theme
 from astromodels.utils.configuration import astromodels_config
 
 try:
-
     from threeML.config.config import threeML_config
 
     has_threeml = True
 
 except ImportError:
-
     has_threeml = False
 
 
@@ -42,11 +40,9 @@ def get_path_of_log_dir():
     # a more clever solution could be found
 
     if has_threeml:
-
         user_log: Path = Path(threeML_config.logging.path).expanduser()
 
     else:
-
         user_log: Path = Path(astromodels_config.logging.path).expanduser()
 
     # Create it if doesn't exist
@@ -157,11 +153,9 @@ def silence_console_log():
     astromodels_usr_log_handler.setLevel(logging.CRITICAL)
 
     try:
-
         yield
 
     finally:
-
         astromodels_console_log_handler.setLevel(current_console_logging_level)
         astromodels_usr_log_handler.setLevel(current_usr_logging_level)
 

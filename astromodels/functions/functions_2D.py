@@ -1,6 +1,6 @@
-import logging
-
 import hashlib
+import logging
+from importlib.util import find_spec
 
 import astropy.units as u
 import numpy as np
@@ -10,9 +10,7 @@ from astropy.io import fits
 
 from astromodels.functions.function import Function2D, FunctionMeta
 from astromodels.utils.angular_distance import angular_distance
-
 from astromodels.utils.vincenty import vincenty
-from importlib.util import find_spec
 
 log = logging.getLogger(__name__)
 
@@ -212,12 +210,10 @@ class Gaussian_on_sphere(Function2D, metaclass=FunctionMeta):
             max_abs_lat > 89.0
             or 2 * max_sigma / np.cos(max_abs_lat * np.pi / 180.0) >= 180.0
         ):
-
             min_lon = 0.0
             max_lon = 360.0
 
         else:
-
             min_lon = self.lon0.value - 2 * max_sigma / np.cos(
                 max_abs_lat * np.pi / 180.0
             )
@@ -226,11 +222,9 @@ class Gaussian_on_sphere(Function2D, metaclass=FunctionMeta):
             )
 
             if min_lon < 0.0:
-
                 min_lon = min_lon + 360.0
 
             elif max_lon > 360.0:
-
                 max_lon = max_lon - 360.0
 
         return (min_lon, max_lon), (min_lat, max_lat)
@@ -361,12 +355,10 @@ class Asymm_Gaussian_on_sphere(Function2D, metaclass=FunctionMeta):
             max_abs_lat > 89.0
             or 2 * self.a.max_value / np.cos(max_abs_lat * np.pi / 180.0) >= 180.0
         ):
-
             min_lon = 0.0
             max_lon = 360.0
 
         else:
-
             min_lon = self.lon0.value - 2 * self.a.max_value / np.cos(
                 max_abs_lat * np.pi / 180.0
             )
@@ -375,11 +367,9 @@ class Asymm_Gaussian_on_sphere(Function2D, metaclass=FunctionMeta):
             )
 
             if min_lon < 0.0:
-
                 min_lon = min_lon + 360.0
 
             elif max_lon > 360.0:
-
                 max_lon = max_lon - 360.0
 
         return (min_lon, max_lon), (min_lat, max_lat)
@@ -467,12 +457,10 @@ class Disk_on_sphere(Function2D, metaclass=FunctionMeta):
             max_abs_lat > 89.0
             or 2 * max_radius / np.cos(max_abs_lat * np.pi / 180.0) >= 180.0
         ):
-
             min_lon = 0.0
             max_lon = 360.0
 
         else:
-
             min_lon = self.lon0.value - 2 * max_radius / np.cos(
                 max_abs_lat * np.pi / 180.0
             )
@@ -481,11 +469,9 @@ class Disk_on_sphere(Function2D, metaclass=FunctionMeta):
             )
 
             if min_lon < 0.0:
-
                 min_lon = min_lon + 360.0
 
             elif max_lon > 360.0:
-
                 max_lon = max_lon - 360.0
 
         return (min_lon, max_lon), (min_lat, max_lat)
@@ -624,12 +610,10 @@ class Ellipse_on_sphere(Function2D, metaclass=FunctionMeta):
             max_abs_lat > 89.0
             or 2 * max_radius / np.cos(max_abs_lat * np.pi / 180.0) >= 180.0
         ):
-
             min_lon = 0.0
             max_lon = 360.0
 
         else:
-
             min_lon = self.lon0.value - 2 * max_radius / np.cos(
                 max_abs_lat * np.pi / 180.0
             )
@@ -638,11 +622,9 @@ class Ellipse_on_sphere(Function2D, metaclass=FunctionMeta):
             )
 
             if min_lon < 0.0:
-
                 min_lon = min_lon + 360.0
 
             elif max_lon > 360.0:
-
                 max_lon = max_lon - 360.0
 
         return (min_lon, max_lon), (min_lat, max_lat)
@@ -723,7 +705,6 @@ class SpatialTemplate_2D(Function2D, metaclass=FunctionMeta):
         self._fitsfile = self.fits_file.value
 
         with fits.open(self._fitsfile) as f:
-
             self._wcs = wcs.WCS(header=f[int(self.ihdu.value)].header)
             self._map = f[int(self.ihdu.value)].data
 
@@ -733,17 +714,19 @@ class SpatialTemplate_2D(Function2D, metaclass=FunctionMeta):
             # note: map coordinates are switched compared to header. NAXIS1 is
             # coordinate 1, not 0. see
             # http://docs.astropy.org/en/stable/io/fits/#working-with-image-data
-            assert (
-                self._map.shape[1] == self._nX
-            ), "NAXIS1 = %d in fits header, but %d in map" % (
-                self._nX,
-                self._map.shape[1],
+            assert self._map.shape[1] == self._nX, (
+                "NAXIS1 = %d in fits header, but %d in map"
+                % (
+                    self._nX,
+                    self._map.shape[1],
+                )
             )
-            assert (
-                self._map.shape[0] == self._nY
-            ), "NAXIS2 = %d in fits header, but %d in map" % (
-                self._nY,
-                self._map.shape[0],
+            assert self._map.shape[0] == self._nY, (
+                "NAXIS2 = %d in fits header, but %d in map"
+                % (
+                    self._nY,
+                    self._map.shape[0],
+                )
             )
 
             # test if the map is normalized as expected

@@ -1,4 +1,3 @@
-
 import numpy as np
 
 from astromodels.functions import Powerlaw
@@ -12,7 +11,6 @@ def test_memoizer():
     b = np.random.uniform(0.1, 10, 2000)
 
     for aa, bb in zip(a, b):
-
         po.index = aa
         po.K = bb
 

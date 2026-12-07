@@ -12,18 +12,14 @@ def long_path_formatter(line, max_width=pd.get_option("max_colwidth")):
     """
 
     if len(line) > max_width:
-
         tokens = line.split(".")
         trial1 = "%s...%s" % (tokens[0], tokens[-1])
 
         if len(trial1) > max_width:
-
             return "...%s" % (tokens[-1][-1 : -(max_width - 3)])
 
         else:
-
             return trial1
 
     else:
-
         return line

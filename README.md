@@ -1,14 +1,18 @@
 # astromodels
 
-![CI](https://github.com/threeML/astromodels/workflows/CI/badge.svg)
-[![codecov](https://codecov.io/gh/threeML/astromodels/branch/master/graph/badge.svg)](https://codecov.io/gh/threeML/astromodels)
-[![Documentation Status](https://readthedocs.org/projects/astromodels/badge/?version=latest)](http://astromodels.readthedocs.io/en/latest/?badge=latest)
 [![License](https://img.shields.io/badge/License-BSD%203--Clause-blue.svg)](https://opensource.org/licenses/BSD-3-Clause)
-![GitHub contributors](https://img.shields.io/github/contributors/threeML/astromodels)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.5646925.svg)](https://doi.org/10.5281/zenodo.5646925)
 
+## CI
+![CI](https://github.com/threeML/astromodels/workflows/CI/badge.svg)
+[![codecov](https://codecov.io/gh/threeML/astromodels/branch/master/graph/badge.svg)](https://codecov.io/gh/threeML/astromodels)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/threeML/astromodels/master.svg)](https://results.pre-commit.ci/latest/github/threeML/astromodels/master)
+[![Documentation Status](https://readthedocs.org/projects/astromodels/badge/?version=latest)](http://astromodels.readthedocs.io/en/latest/?badge=latest)
 
+## GitHub
 
+![GitHub contributors](https://img.shields.io/github/contributors/threeML/astromodels)
 ![GitHub pull requests](https://img.shields.io/github/issues-pr/threeML/astromodels)
 ![GitHub issues](https://img.shields.io/github/issues/threeML/astromodels)
 ## PyPi

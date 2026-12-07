@@ -40,23 +40,19 @@ def test_default_constructor():
 
     # Test that we cannot call a parameter with a name with spaces in it
     with pytest.raises(AssertionError):
-
         _ = Parameter("test parameter 2", 1.0)
 
     # Test some failures cases
     with pytest.raises(ValueError):
-
         _ = Parameter("test", "pippo")
 
     with pytest.raises(ValueError):
         _ = Parameter("test", 1.0, min_value="a")
 
     with pytest.raises(ValueError):
-
         _ = Parameter("test", 1.0, max_value="b")
 
     with pytest.raises(TypeError):
-
         _ = Parameter("test", 1.0, delta="b")
 
     p.display()
@@ -173,7 +169,6 @@ def test_constructor_with_transform():
     assert p.has_transformation()
 
     with turn_off_parameter_transforms():
-
         assert p.transformation is None
         assert not p.has_transformation()
 
@@ -260,11 +255,9 @@ def test_set_outside_bounds_no_units():
     p = Parameter("test_parameter", 1.0, min_value=-2.0, max_value=2.0)
 
     with pytest.raises(SettingOutOfBounds):
-
         p.value = -10.0
 
     with pytest.raises(SettingOutOfBounds):
-
         p.value = 10.0
 
     p.display()
@@ -279,15 +272,12 @@ def test_set_units():
     assert p.value == 3000.0
 
     with pytest.raises(u.UnitConversionError):
-
         p.value = 3.0 * u.cm
 
     with pytest.raises(CannotConvertValueToNewUnits):
-
         p.unit = u.cm
 
     with pytest.raises(CannotConvertValueToNewUnits):
-
         p.unit = u.dimensionless_unscaled
 
     p.unit = u.MeV
@@ -334,11 +324,9 @@ def test_set_outside_bounds_units():
     )
 
     with pytest.raises(SettingOutOfBounds):
-
         p.value = -10.0 * u.MeV
 
     with pytest.raises(SettingOutOfBounds):
-
         p.value = 10.0 * u.MeV
 
     p.display()
@@ -543,7 +531,6 @@ def test_set_auxiliary_variable():
 
     # Now check errors reporting
     with pytest.raises(AttributeError):
-
         p1.add_auxiliary_variable(1.0, law)
 
     # Now add it twice to verify that it overwrites it
@@ -640,7 +627,6 @@ def test_callback():
 
     # This should instead raise because we do change the value
     with pytest.raises(NotCallableOrErrorInCall):
-
         p1.value = 3.0
 
     p1.empty_callbacks()
@@ -730,7 +716,6 @@ def test_prior():
     custom_prior = sqr
 
     with pytest.raises(NotCallableOrErrorInCall):
-
         p1.prior = custom_prior
 
     def inval(x, y):
@@ -738,7 +723,6 @@ def test_prior():
 
     invalid_prior = inval
     with pytest.raises(NotCallableOrErrorInCall):
-
         p1.prior = invalid_prior
 
     # Test the set_uninformative_prior method
@@ -746,14 +730,12 @@ def test_prior():
     p1.max_value = 100.0
 
     with pytest.raises(ParameterMustHaveBounds):
-
         p1.set_uninformative_prior(Uniform_prior)
 
     p1.min_value = 0.0
     p1.max_value = None
 
     with pytest.raises(ParameterMustHaveBounds):
-
         p1.set_uninformative_prior(Uniform_prior)
 
     p1.min_value = 0.0
@@ -763,7 +745,6 @@ def test_prior():
 
     # Log-uniform cannot be used if minimum is 0.0
     with pytest.raises(SettingOutOfBounds):
-
         p1.set_uninformative_prior(Log_uniform_prior)
 
     p1.min_value = 1.0

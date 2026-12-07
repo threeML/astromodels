@@ -1,6 +1,5 @@
-from copy import deepcopy
 import logging
-
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -63,13 +62,11 @@ class NodeBase:
         # issues for children not yet built
 
         for child, name in zip(state["children"], state["child_names"]):
-
             self._children[name] = child
 
         # Restore everything else
 
         for k in state["__dict__"]:
-
             self.__dict__[k] = state["__dict__"][k]
 
     def __deepcopy__(self, memo):
@@ -95,7 +92,6 @@ class NodeBase:
     def _add_child(self, child: type["NodeBase"]) -> None:
 
         if not isinstance(child, NodeBase):
-
             log.error(f"{child} is not of type Node")
 
             raise TypeError()
@@ -103,7 +99,6 @@ class NodeBase:
         log.debug_node(f"adding child {child._name}")
 
         if child._name not in self._children:
-
             # add the child to the dict
 
             self._children[child._name] = child
@@ -119,7 +114,6 @@ class NodeBase:
             child._update_child_path()
 
         else:
-
             log.error(f"A child with name {child._name} already exists")
 
             raise AttributeError()
@@ -135,7 +129,6 @@ class NodeBase:
         # this kills the child
 
         if delete:
-
             del self._children[name]
 
             # return none
@@ -144,7 +137,6 @@ class NodeBase:
         # but orphan it
 
         else:
-
             child = self._children.pop(name)
 
             # now orphan the child
@@ -178,11 +170,9 @@ class NodeBase:
         parent_path = self._parent._get_path()
 
         if parent_path == "__root__":
-
             self._path = f"{self._name}"
 
         else:
-
             self._path = f"{parent_path}.{self._name}"
 
         log.debug_node(f"path is now: {self._path}")
@@ -218,11 +208,9 @@ class NodeBase:
         instances = dict()
 
         for child in node._get_children():
-
             # log.debug(f"on child {child._name}")
 
             if isinstance(child, node_type):
-
                 path = child._get_path()
 
                 # log.debug(f"on child {path}")
@@ -230,13 +218,11 @@ class NodeBase:
                 instances[path] = child
 
                 for sub_child in child._get_children():
-
                     instances.update(
                         self._recursively_gather_node_type(sub_child, node_type)
                     )
 
             else:
-
                 instances.update(self._recursively_gather_node_type(child, node_type))
 
         return instances
@@ -259,26 +245,21 @@ class NodeBase:
             return self
 
         else:
-
             current_node = self
 
             # recursively walk up the tree to
             # the root
 
             while True:
-
                 parent = current_node._parent
 
                 if source_only:
-
                     if parent.name == "__root__":
-
                         return current_node
 
                 current_node = current_node._parent
 
                 if current_node.is_root:
-
                     return current_node
 
     @property
@@ -294,11 +275,9 @@ class NodeBase:
         # recursively update the path
 
         for name, child in self._children.items():
-
             child._path = f"{child._parent._get_path()}.{child._name}"
 
             if not child.is_leaf:
-
                 child._update_child_path()
 
     def _change_name(self, name: str, clear_parent: bool = False) -> None:
@@ -310,7 +289,6 @@ class NodeBase:
         self._name = name
 
         if (self._parent is not None) and (not clear_parent):
-
             self._set_parent(self._parent)
 
         # update all the children
@@ -328,7 +306,6 @@ class NodeBase:
             return True
 
         else:
-
             return False
 
     @property
@@ -338,11 +315,9 @@ class NodeBase:
     def __getattr__(self, name):
 
         if name in self._children:
-
             return self._children[name]
 
         else:
-
             # log.error(f"Accessing an element {name} of the node that does not exist")
 
             raise AttributeError(
@@ -359,11 +334,8 @@ class NodeBase:
 
         if "_children" in self.__dict__:
             if name in self._children:
-
                 if "_internal_value" in self._children[name].__dict__:
-
                     if not self._children[name].is_leaf:
-
                         log.warning(
                             f"Trying to set the value of a linked parameter ({name})"
                             " directly has no effect "
@@ -377,7 +349,6 @@ class NodeBase:
                         self._children[name].value = value
 
                 else:
-
                     # this is going to be a node which
                     # we are not allowed to erase
 
@@ -390,19 +361,16 @@ class NodeBase:
             else:
                 return super().__setattr__(name, value)
         else:
-
             return super().__setattr__(name, value)
 
     def plot_tree(self) -> Tree:
         """This plots the tree to the screen."""
 
         try:
-
             out = self.to_dict_with_types()
             name = "model"
 
         except AttributeError:
-
             out = self.to_dict()
             name = self.name
 
@@ -421,24 +389,18 @@ class NodeBase:
 def _recurse_dict(d: dict[str, Any], tree: Tree, branch_color: Optional[str] = None):
 
     for k, v in d.items():
-
         if isinstance(v, dict):
-
             if branch_color is not None:
-
                 color = branch_color
 
             else:
-
                 color = "not bold not blink medium_spring_green"
 
             if "position" in k:
-
                 k = f"🔭 {k}"
                 color = "bold not blink medium_spring_green"
 
             if "(point source)" in k:
-
                 k = k.replace("(point source)", "")
 
                 color = "bold blink medium_orchid"
@@ -446,7 +408,6 @@ def _recurse_dict(d: dict[str, Any], tree: Tree, branch_color: Optional[str] = N
                 k = f"✨ {k}"
 
             if "(extended source)" in k:
-
                 k = k.replace("(extended source)", "")
 
                 color = "bold blink medium_orchid"
@@ -454,7 +415,6 @@ def _recurse_dict(d: dict[str, Any], tree: Tree, branch_color: Optional[str] = N
                 k = f"🌌 {k}"
 
             if "spectrum" in k:
-
                 color = "bold not blink light_goldenrod1"
 
                 k = f"🌈 {k}"
@@ -462,7 +422,6 @@ def _recurse_dict(d: dict[str, Any], tree: Tree, branch_color: Optional[str] = N
                 branch_color = "not bold not blink light_goldenrod1"
 
             if "main" in k:
-
                 branch_color = "not bold not blink turquoise2"
 
             branch = tree.add(k, guide_style="bold not blink grey74", style=color)
@@ -470,7 +429,6 @@ def _recurse_dict(d: dict[str, Any], tree: Tree, branch_color: Optional[str] = N
             _recurse_dict(v, branch, branch_color=branch_color)
 
         else:
-
             pass
 
     return

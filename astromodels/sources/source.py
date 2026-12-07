@@ -33,17 +33,14 @@ class Source:
         self._components: dict[str, Any] = dict()
 
         for component in list_of_components:
-
             self._components[component.name] = component
 
         if src_type not in SourceType:
-
             log.error(f"Source of type {src_type} is unknown")
 
             raise UnknownSourceType()
 
         else:
-
             # Store the type string
             self._src_type = src_type
 

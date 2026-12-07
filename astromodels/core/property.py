@@ -1,6 +1,5 @@
-import logging
-
 import copy
+import logging
 from typing import Any, Optional
 
 from .tree import Node

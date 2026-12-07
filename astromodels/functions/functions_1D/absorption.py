@@ -1,5 +1,4 @@
 import logging
-
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,7 +15,6 @@ from astromodels.utils.logging import add_startup_warning
 log = logging.getLogger(__name__)
 
 try:
-
     # ebltable is a Python packages to read in and interpolate tables for the photon
     # density of the Extragalactic Background Light (EBL) and the resulting opacity for
     # high energy gamma rays.
@@ -26,7 +24,6 @@ try:
     has_ebltable = True
 
 except ImportError:
-
     msg = "The ebltable package is not available. Models that depend on it will"
     msg += " not be available"
     add_startup_warning(log, msg)
@@ -61,7 +58,6 @@ class AbundanceTable:
         self._current_table = table
 
         if self.current_table not in self.tables:
-
             log.error(
                 f"{self.name} does not contain {table} choose {','.join(self.table)}"
             )
@@ -108,7 +104,6 @@ class AbundanceTable:
         path_to_xsect: Path = _get_data_file_path(_path)
 
         with fits.open(path_to_xsect) as fxs:
-
             dxs = fxs[1].data
             xsect_ene = dxs["ENERGY"]
             xsect_val = dxs["SIGMA"]
@@ -188,9 +183,9 @@ class PhAbs(Function1D, metaclass=FunctionMeta):
 
         self.xsect_ene, self.xsect_val = phabs.xsect_table
 
-        assert np.all(
-            np.diff(self.xsect_ene) > 0
-        ), "xsec_ene must be strictly increasing otherwise interpolation fails"
+        assert np.all(np.diff(self.xsect_ene) > 0), (
+            "xsec_ene must be strictly increasing otherwise interpolation fails"
+        )
 
     @property
     def abundance_table_info(self):
@@ -199,12 +194,10 @@ class PhAbs(Function1D, metaclass=FunctionMeta):
     def evaluate(self, x, NH, redshift):
 
         if isinstance(x, astropy_units.Quantity):
-
             _y_unit = astropy_units.dimensionless_unscaled
             _x = x.value
             _redshift = redshift.value
         else:
-
             _y_unit = 1.0
             _redshift = redshift
             _x = x
@@ -282,9 +275,9 @@ class TbAbs(Function1D, metaclass=FunctionMeta):
         tbabs.set_table(self.abundance_table.value)
 
         self.xsect_ene, self.xsect_val = tbabs.xsect_table
-        assert np.all(
-            np.diff(self.xsect_ene) > 0
-        ), "xsec_ene must be strictly increasing otherwise interpolation fails"
+        assert np.all(np.diff(self.xsect_ene) > 0), (
+            "xsec_ene must be strictly increasing otherwise interpolation fails"
+        )
 
         log.debug(f"updated the TbAbs table to {self.abundance_table.value}")
 
@@ -295,12 +288,10 @@ class TbAbs(Function1D, metaclass=FunctionMeta):
     def evaluate(self, x, NH, redshift):
 
         if isinstance(x, astropy_units.Quantity):
-
             _y_unit = astropy_units.dimensionless_unscaled
             _x = x.value
             _redshift = redshift.value
         else:
-
             _y_unit = 1.0
             _redshift = redshift
             _x = x
@@ -360,9 +351,9 @@ class WAbs(Function1D, metaclass=FunctionMeta):
 
         self.xsect_ene, self.xsect_val = wabs.xsect_table
 
-        assert np.all(
-            np.diff(self.xsect_ene) > 0
-        ), "xsec_ene must be strictly increasing otherwise interpolation fails"
+        assert np.all(np.diff(self.xsect_ene) > 0), (
+            "xsec_ene must be strictly increasing otherwise interpolation fails"
+        )
 
     @property
     def abundance_table_info(self):
@@ -371,12 +362,10 @@ class WAbs(Function1D, metaclass=FunctionMeta):
     def evaluate(self, x, NH, redshift):
 
         if isinstance(x, astropy_units.Quantity):
-
             _y_unit = astropy_units.dimensionless_unscaled
             _x = x.value
             _redshift = redshift.value
         else:
-
             _y_unit = 1.0
             _redshift = redshift
             _x = x
@@ -442,7 +431,6 @@ if has_ebltable:
         def _set_units(self, x_unit, y_unit):
 
             if not hasattr(x_unit, "physical_type") or x_unit.physical_type != "energy":
-
                 # x should be energy
                 raise InvalidUsageForFunction(
                     "Unit for x is not an energy. The function "
@@ -463,7 +451,6 @@ if has_ebltable:
         def evaluate(self, x, redshift, attenuation):
 
             if isinstance(x, astropy_units.Quantity):
-
                 # ebltable expects TeV
                 eTeV = x.to(astropy_units.TeV).value
                 _unit = astropy_units.dimensionless_unscaled
@@ -471,7 +458,6 @@ if has_ebltable:
                 _attenuation = attenuation.value
 
             else:
-
                 # otherwise it's in keV
                 eTeV = x / 1.0e9
 

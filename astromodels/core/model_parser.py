@@ -1,6 +1,5 @@
 import logging
 
-
 __author__ = "giacomov"
 
 import re
@@ -70,21 +69,15 @@ class ModelParser:
     def __init__(self, model_file=None, model_dict=None):
 
         if not ((model_file is not None) or (model_dict is not None)):
-
-            log.error(
-                "You have to provide either a model file or a " "model dictionary"
-            )
+            log.error("You have to provide either a model file or a model dictionary")
 
             raise AssertionError()
 
         if model_file is not None:
-
             # Read model file and deserialize into a dictionary
 
             try:
-
                 with open(model_file) as f:
-
                     self._model_dict = my_yaml.load(f, Loader=my_yaml.FullLoader)
 
             except OSError:
@@ -96,13 +89,11 @@ class ModelParser:
                 raise ModelIOError()
 
             except my_yaml.YAMLError:
-
                 log.error("Could not parse file %s. Check your syntax." % model_file)
 
                 raise ModelYAMLError()
 
         else:
-
             self._model_dict = model_dict
 
         self._parse()
@@ -123,11 +114,9 @@ class ModelParser:
         for source_or_var_name, source_or_var_definition in list(
             self._model_dict.items()
         ):
-
             # first look for independent variable
 
             if source_or_var_name.find("(IndependentVariable)") > 0:
-
                 var_name = source_or_var_name.split("(")[0].replace(" ", "")
 
                 this_parser = IndependentVariableParser(
@@ -141,7 +130,6 @@ class ModelParser:
                 self._independent_variables.append(res)
 
             elif source_or_var_name.find("(Parameter)") > 0:
-
                 var_name = source_or_var_name.split("(")[0].replace(" ", "")
 
                 this_parser = ParameterParser(var_name, source_or_var_definition)
@@ -156,7 +144,6 @@ class ModelParser:
             #                self._external_parameter_links.extend(this_parser.links)
 
             else:
-
                 this_parser = SourceParser(source_or_var_name, source_or_var_definition)
 
                 res = this_parser.get_source()
@@ -184,18 +171,15 @@ class ModelParser:
         # Now set up IndependentVariable instances (if any)
 
         for independent_variable in self._independent_variables:
-
             new_model.add_independent_variable(independent_variable)
 
         # Now set up external parameters (if any)
         for par in self._external_parameters:
-
             new_model.add_external_parameter(par)
 
         # Now set up the links
 
         for link in self._links:
-
             path = link["parameter_path"]
             variable = link["variable"]
             law = link["law"]
@@ -205,11 +189,9 @@ class ModelParser:
         # the extra_setups (if any)
 
         for extra_setup in self._extra_setups:
-
             path = extra_setup["function_path"]
 
             for property, value in list(extra_setup["extra_setup"].items()):
-
                 log.debug(f"adding {property} with {value}")
 
                 # First, check to see if the we have a valid path in the new model.
@@ -221,26 +203,21 @@ class ModelParser:
 
         # finally the external functions if any
         for external_function in self._external_functions:
-
             path = external_function["function_path"]
 
             if external_function["is_composite"]:
-
                 # we need to loop through the sub functions
                 # can link them
 
                 for i, primary_func in enumerate(new_model[path]._functions):
-
                     this_ef = external_function["external_functions"][i]
 
                     # for each function
 
                     if this_ef:
-
                         # if there are extrenal linked functions
 
                         for fname, linked_function in this_ef.items():
-
                             # relink them
 
                             primary_func.link_external_function(
@@ -249,13 +226,11 @@ class ModelParser:
                             )
 
             else:
-
                 # do the same if it is not composite
 
                 for fname, linked_function in external_function[
                     "external_functions"
                 ].items():
-
                     new_model[path].link_external_function(
                         function=new_model[linked_function], internal_name=fname
                     )
@@ -281,16 +256,13 @@ class ParameterParser:
         # NOTE: this is triggered only for parameters outside of functions
 
         if "prior" in definition:
-
             # Need the create a function for the prior first
 
             try:
-
                 function_name = list(definition["prior"].keys())[0]
                 parameters_definition = definition["prior"][function_name]
 
             except KeyError:  # pragma: no cover
-
                 log.error("The prior for parameter %s is malformed" % name)
 
                 raise ModelSyntaxError()
@@ -313,7 +285,6 @@ class ParameterParser:
         matches = re.findall(r"f\((.+)\)", str(definition["value"]))
 
         if matches:
-
             # This is an expression which marks a parameter
             # with a link to another parameter (or an IndependentVariable such as time)
 
@@ -323,7 +294,6 @@ class ParameterParser:
             # Now get the law
 
             if "law" not in definition:  # pragma: no cover
-
                 log.error(
                     "The parameter %s in function %s "
                     " is linked to %s but lacks a 'law' attribute"
@@ -377,7 +347,6 @@ class SourceParser:
         # Get the type of the source
 
         try:
-
             # Point source or extended source?
 
             source_type = re.findall(
@@ -391,7 +360,6 @@ class SourceParser:
             )[-1]
 
         except IndexError:  # pragma: no cover
-
             log.error(
                 "Don't recognize type for source '%s'. "
                 "Valid types are '%s', '%s' or '%s'."
@@ -406,7 +374,6 @@ class SourceParser:
             raise ModelSyntaxError()
 
         else:
-
             # Strip the source_type from the name
 
             source_name = source_name.split()[0]
@@ -425,15 +392,12 @@ class SourceParser:
         self._external_functions = []
 
         if source_type == SourceType.POINT_SOURCE.value:
-
             self._parsed_source = self._parse_point_source(source_definition)
 
         elif source_type == SourceType.EXTENDED_SOURCE.value:
-
             self._parsed_source = self._parse_extended_source(source_definition)
 
         elif source_type == SourceType.PARTICLE_SOURCE.value:
-
             self._parsed_source = self._parse_particle_source(source_definition)
 
     @property
@@ -460,11 +424,9 @@ class SourceParser:
         # Parse the spectral information
 
         try:
-
             _ = particle_source_definition["spectrum"]
 
         except KeyError:  # pragma: no cover
-
             log.error(
                 "Point source %s is missing the 'spectrum' attribute"
                 % self._source_name
@@ -477,7 +439,6 @@ class SourceParser:
         for component_name, component_definition in list(
             particle_source_definition["spectrum"].items()
         ):
-
             this_component = self._parse_spectral_component(
                 component_name, component_definition
             )
@@ -495,11 +456,9 @@ class SourceParser:
         # Parse the positional information
 
         try:
-
             position_definition = pts_source_definition["position"]
 
         except KeyError:  # pragma: no cover
-
             log.error(
                 "Point source %s is missing the 'position' attribute"
                 % self._source_name
@@ -512,11 +471,9 @@ class SourceParser:
         # Parse the spectral information
 
         try:
-
             _ = pts_source_definition["spectrum"]
 
         except KeyError:  # pragma: no cover
-
             log.error(
                 "Point source %s is missing the 'spectrum' attribute"
                 % self._source_name
@@ -574,7 +531,6 @@ class SourceParser:
         coordinates = {}
 
         if "ra" in sky_direction_definition and "dec" in sky_direction_definition:
-
             par_parser = ParameterParser("ra", sky_direction_definition["ra"])
 
             ra = par_parser.get_variable()
@@ -593,7 +549,6 @@ class SourceParser:
             coordinates["dec"] = dec
 
         elif "l" in sky_direction_definition and "b" in sky_direction_definition:
-
             par_parser = ParameterParser("l", sky_direction_definition["l"])
 
             l = par_parser.get_variable()
@@ -612,7 +567,6 @@ class SourceParser:
             coordinates["b"] = b
 
         else:  # pragma: no cover
-
             log.error(
                 "Position specification for source %s has an invalid coordinate pair. "
                 " You need to specify either 'ra' and 'dec', or 'l' and 'b'."
@@ -624,15 +578,12 @@ class SourceParser:
         # Check if there is a equinox specification
 
         if "equinox" in sky_direction_definition:
-
             coordinates["equinox"] = sky_direction_definition["equinox"]
 
         try:
-
             this_sky_direction = sky_direction.SkyDirection(**coordinates)
 
         except sky_direction.WrongCoordinatePair:  # pragma: no cover
-
             log.error(
                 "Position specification for source %s has an invalid coordinate pair"
                 % self._source_name
@@ -650,9 +601,7 @@ class SourceParser:
             par_bounds = {"degree": (0, 100), "angle": (0, 180)}
 
             for par in par_names:
-
                 if list(polarization_definititon[par].keys())[0] == "value":
-
                     par_parser = ParameterParser(par, polarization_definititon[par])
 
                     par_dict[par] = par_parser.get_variable()
@@ -660,9 +609,7 @@ class SourceParser:
                     par_dict[par].bounds = par_bounds[par]
 
                 else:
-
                     try:
-
                         function_name = list(polarization_definititon[par].keys())[0]
                         parameters_definition = polarization_definititon[par][
                             function_name
@@ -677,7 +624,6 @@ class SourceParser:
                         par_dict[par] = shape
 
                     except KeyError:  # pragma: no cover
-
                         raise ModelSyntaxError(
                             "The polarization_definititon of source %s is malformed"
                             % (self._source_name)
@@ -691,12 +637,10 @@ class SourceParser:
             or "Q" in polarization_definititon
             or "V" in polarization_definititon
         ):
-
             par_dict = {"I": None, "Q": None, "U": None, "V": None}
             par_names = list(polarization_definititon.keys())
 
             for par in par_names:
-
                 try:
                     function_name = list(polarization_definititon[par].keys())[0]
                     parameters_definition = polarization_definititon[par][function_name]
@@ -710,7 +654,6 @@ class SourceParser:
                     par_dict[par] = shape
 
                 except KeyError:  # pragma: no cover
-
                     raise ModelSyntaxError(
                         "The polarization_definititon of source %s is malformed"
                         % (self._source_name)
@@ -719,7 +662,6 @@ class SourceParser:
             this_polarization = polarization.StokesPolarization(**par_dict)
 
         else:
-
             # just make a default polarization
 
             this_polarization = polarization.Unpolarized()
@@ -734,12 +676,10 @@ class SourceParser:
         # Parse the shape definition, which is the first to occur
 
         try:
-
             function_name = list(component_definition.keys())[0]
             parameters_definition = component_definition[function_name]
 
         except KeyError:  # pragma: no cover
-
             log.error(
                 "The component %s of source %s is malformed"
                 % (component_name, self._source_name)
@@ -767,7 +707,6 @@ class SourceParser:
         self._external_functions.extend(shape_parser.external_functions)
 
         if "polarization" in component_definition:
-
             # get the polarization
 
             polarization_definition = component_definition["polarization"]
@@ -775,7 +714,6 @@ class SourceParser:
             this_polarization = self._parse_polarization(polarization_definition)
 
         else:
-
             this_polarization = polarization.Unpolarized()
 
         this_spectral_component = spectral_component.SpectralComponent(
@@ -806,11 +744,9 @@ class SourceParser:
         # Parse the spectral information
 
         try:
-
             _ = ext_source_definition["spectrum"]
 
         except KeyError:  # pragma: no cover
-
             log.error(
                 "Ext. source %s is missing the 'spectrum' attribute" % self._source_name
             )
@@ -888,7 +824,6 @@ class ShapeParser:
         # Get the function
 
         if "expression" in parameters_definition:
-
             # This is a composite function
             function_instance = function.get_function(
                 function_name, parameters_definition["expression"]
@@ -897,15 +832,12 @@ class ShapeParser:
             is_composite = True
 
         else:
-
             try:
-
                 function_instance = function.get_function(function_name)
 
                 is_composite = False
 
             except function.UnknownFunction:  # pragma: no cover
-
                 log.error(
                     "Function %s, specified as shape for %s of source %s, is not a "
                     "known function"
@@ -919,13 +851,10 @@ class ShapeParser:
         # specification
 
         for parameter_name, _ in function_instance.parameters.items():
-
             try:
-
                 this_definition = parameters_definition[parameter_name]
 
             except KeyError:  # pragma: no cover
-
                 log.error(
                     "Function %s, specified as shape for %s of source %s, lacks "
                     "the definition for parameter %s"
@@ -938,7 +867,6 @@ class ShapeParser:
                 )
 
                 for k, v in parameters_definition.items():
-
                     log.error((k, v))
 
                 raise ModelSyntaxError()
@@ -954,18 +882,17 @@ class ShapeParser:
             # value in the function definition is outside the bounds defined here
 
             with warnings.catch_warnings():
-
                 warnings.simplefilter("ignore", RuntimeWarning)
 
                 if "min_value" in this_definition:
-                    function_instance.parameters[parameter_name].min_value = (
-                        this_definition["min_value"]
-                    )
+                    function_instance.parameters[
+                        parameter_name
+                    ].min_value = this_definition["min_value"]
 
                 if "max_value" in this_definition:
-                    function_instance.parameters[parameter_name].max_value = (
-                        this_definition["max_value"]
-                    )
+                    function_instance.parameters[
+                        parameter_name
+                    ].max_value = this_definition["max_value"]
 
             if "delta" in this_definition:
                 function_instance.parameters[parameter_name].delta = this_definition[
@@ -985,7 +912,6 @@ class ShapeParser:
             # Now set the value, which must be present
 
             if "value" not in this_definition:  # pragma: no cover
-
                 log.error(
                     "The parameter %s in function %s, specified as shape for %s "
                     "of source %s, lacks a 'value' attribute"
@@ -1005,7 +931,6 @@ class ShapeParser:
             matches = re.findall(r"f\((.+)\)", str(this_definition["value"]))
 
             if matches:
-
                 # This is an expression which marks a parameter with a link to another
                 # parameter (or an IndependentVariable such as time)
 
@@ -1015,7 +940,6 @@ class ShapeParser:
                 # Now get the law
 
                 if "law" not in this_definition:  # pragma: no cover
-
                     log.error(
                         "The parameter %s in function %s, specified as shape for %s "
                         "of source %s, is linked to %s but lacks a 'law' attribute"
@@ -1060,7 +984,6 @@ class ShapeParser:
                 )
 
             else:
-
                 # This is a normal (not linked) parameter
 
                 function_instance.parameters[parameter_name].value = this_definition[
@@ -1094,20 +1017,16 @@ class ShapeParser:
                 function_instance.parameters[parameter_name].prior = prior_function
 
         if function_instance.has_properties:
-
             # now collect the properties
 
             # the properties are stored in the parameters defintion
             # as well
 
             for property_name, _ in function_instance.properties.items():
-
                 try:
-
                     this_definition = parameters_definition[property_name]
 
                 except KeyError:  # pragma: no cover
-
                     log.error(
                         "Function %s, specified as shape for %s of source %s, lacks "
                         "the definition for property %s"
@@ -1120,13 +1039,11 @@ class ShapeParser:
                     )
 
                     for k, v in parameters_definition.items():
-
                         log.error((k, v))
 
                     raise ModelSyntaxError()
 
                 if "value" not in this_definition:
-
                     log.error(
                         "The property %s in function %s, specified as shape for %s "
                         "of source %s, lacks a 'value' attribute"
@@ -1146,7 +1063,6 @@ class ShapeParser:
 
         # Now handle extra_setup if any
         if "extra_setup" in parameters_definition:
-
             if is_spatial:
                 path = ".".join([self._source_name, function_name])
             else:
@@ -1166,7 +1082,6 @@ class ShapeParser:
                 }
             )
         if "external_functions" in parameters_definition:
-
             if is_spatial:
                 path = ".".join([self._source_name, function_name])
             else:

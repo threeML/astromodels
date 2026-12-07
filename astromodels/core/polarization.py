@@ -1,8 +1,9 @@
 __author__ = "giacomov"
 
 
-import numpy as np
 from numbers import Real
+
+import numpy as np
 
 from astromodels.core.parameter import Parameter
 from astromodels.core.tree import Node
@@ -33,13 +34,11 @@ class Polarization(Node):
         # Try to transform it to float, if it works than we transform it to a parameter
 
         try:
-
             number_or_parameter = float(number_or_parameter)
 
         except TypeError:
-
             assert isinstance(number_or_parameter, Parameter), (
-                "%s must be either a number or a " "parameter instance" % what
+                "%s must be either a number or a parameter instance" % what
             )
 
             # So this is a Parameter instance already. Enforce that it has the right
@@ -57,17 +56,18 @@ class Polarization(Node):
             )
 
         else:
-
             # This was a float. Enforce that it has a legal value
 
-            assert (
-                minimum <= number_or_parameter <= maximum
-            ), "%s cannot have a value of %s, " "it must be %s <= %s <= %s" % (
-                what,
-                number_or_parameter,
-                minimum,
-                what,
-                maximum,
+            assert minimum <= number_or_parameter <= maximum, (
+                "%s cannot have a value of %s, "
+                "it must be %s <= %s <= %s"
+                % (
+                    what,
+                    number_or_parameter,
+                    minimum,
+                    what,
+                    maximum,
+                )
             )
 
             parameter = Parameter(
@@ -204,7 +204,6 @@ class Unpolarized(Polarization):
 
 
 class StokesParameter(Node):
-
     def __init__(self, name, value):
 
         assert name in ["Q", "U"], "Stokes Parameter must have name 'Q' or 'U'"

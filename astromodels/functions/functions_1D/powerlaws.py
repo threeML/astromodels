@@ -192,7 +192,7 @@ class Powerlaw_flux(Function1D, metaclass=FunctionMeta):
 
         gp1 = index_ + 1
 
-        norm = F_ * gp1 / (((b_) ** gp1 - (a_) ** gp1))
+        norm = F_ * gp1 / ((b_) ** gp1 - (a_) ** gp1)
 
         return nb_func.plaw_eval(x_, norm, index_, 1.0) * yunit_
 
@@ -1048,11 +1048,9 @@ class Band_Calderone(Function1D, metaclass=FunctionMeta):
         # Cutoff energy
 
         if alpha == -2:
-
             Ec = xp / 0.0001  # TRICK: avoid a=-2
 
         else:
-
             Ec = xp / (2 + alpha)
 
         # Split energy
@@ -1062,7 +1060,6 @@ class Band_Calderone(Function1D, metaclass=FunctionMeta):
         # Evaluate model integrald flux and normalization
 
         if isinstance(alpha, astropy_units.Quantity):
-
             # The following functions do not allow the use of units
             alpha_ = alpha.value
             Ec_ = Ec.value
@@ -1075,7 +1072,6 @@ class Band_Calderone(Function1D, metaclass=FunctionMeta):
             unit_ = self.x_unit
 
         else:
-
             alpha_, Ec_, a_, b_, Esplit_, beta_, x_ = (
                 alpha,
                 Ec,
@@ -1088,41 +1084,33 @@ class Band_Calderone(Function1D, metaclass=FunctionMeta):
             unit_ = 1.0
 
         if opt == 0:
-
             # Cutoff power law
 
             intflux = self.ggrb_int_cpl(alpha_, Ec_, a_, b_)
 
         else:
-
             # Band model
 
             if a <= Esplit and Esplit <= b:
-
                 intflux = self.ggrb_int_cpl(
                     alpha_, Ec_, a_, Esplit_
                 ) + nb_func.ggrb_int_pl(alpha_, beta_, Ec_, Esplit_, b_)
 
             else:
-
                 if Esplit < a:
-
                     intflux = nb_func.ggrb_int_pl(alpha_, beta_, Ec_, a_, b_)
 
                 else:
-
                     intflux = nb_func.ggrb_int_cpl(alpha_, Ec_, a_, b_)
 
         norm = F * erg2keV / (intflux * unit_)
 
         if opt == 0:
-
             # Cutoff power law
 
             flux = nb_func.cplaw_eval(x_, 1.0, Ec_, alpha_, Ec_)
 
         else:
-
             # The norm * 0 is to keep the units right
 
             flux = nb_func.band_eval(x_, 1.0, alpha_, beta_, Ec_, Ec_)
@@ -1228,7 +1216,6 @@ class DoubleSmoothlyBrokenPowerlaw(Function1D, metaclass=FunctionMeta):
     def _fix_units(self, x, K, alpha1, xb, n1, alpha2, xp, n2, beta, piv):
 
         if isinstance(x, astropy_units.Quantity):
-
             return (
                 x.value,
                 K.value,
@@ -1244,7 +1231,6 @@ class DoubleSmoothlyBrokenPowerlaw(Function1D, metaclass=FunctionMeta):
             )
 
         else:
-
             return (x, K, alpha1, xb, n1, alpha2, xp, n2, beta, piv, 1.0)
 
     def free_curvature(self) -> None:

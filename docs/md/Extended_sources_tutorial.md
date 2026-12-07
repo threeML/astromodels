@@ -153,7 +153,7 @@ print ("Dec range:", bounds[1])
 
 `astromodels` functions support energy-dependent morphology in two different ways. 
 
-1. Extended sources can be instanced with a 3D function spatial shape and a separate energy spectrum. In that case, the 3D function is expected to be a function of RA, Dec, Energy (in that order) and have units of 1/sr. The double-differential flux dN/dE/dOmega is again given by the product of the spatial and spectral parts. See for example [`Continuous_injection_diffusion`](https:link).
+1. Extended sources can be instanced with a 3D function spatial shape and a separate energy spectrum. In that case, the 3D function is expected to be a function of RA, Dec, Energy (in that order) and have units of 1/sr. The double-differential flux dN/dE/dOmega is again given by the product of the spatial and spectral parts. See for example `Continuous_injection_diffusion`.
 2. Extended sources can be instanced with just a 3D function and no energy spectrum. In that case, the 3D function is interpreted as the double-differential flux dN/dE/dOmega.
 
 ```python

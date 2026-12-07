@@ -78,7 +78,6 @@ Contents:
     installation.md
     notebooks/Quick_start.ipynb
     notebooks/Configuration.ipynb
-    function_docs/functions.rst
     notebooks/function_list.ipynb
     notebooks/Functions_tutorial.ipynb
     notebooks/Point_source_tutorial.ipynb
@@ -89,3 +88,4 @@ Contents:
     notebooks/Additional_features_for_scripts_and_applications.ipynb
     api/API
     CHANGELOG.md
+    notebooks/dev_notes.ipynb

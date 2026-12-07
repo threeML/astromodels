@@ -1,8 +1,7 @@
-import logging
-
 import ast
 import copy
 import inspect
+import logging
 import math
 import os
 import re
@@ -24,7 +23,6 @@ from astromodels.core.parameter_transformation import get_transformation
 from astromodels.core.property import FunctionProperty
 from astromodels.core.tree import Node
 from astromodels.utils.file_utils import copy_if_needed
-
 from astromodels.utils.pretty_list import dict_to_list
 from astromodels.utils.table import dict_to_table
 
@@ -366,7 +364,6 @@ class FunctionMeta(type):
         # now we check to see if there are any properties
 
         if type(instance)._properties is not None:
-
             copy_of_properties = dict()
 
             for key, value in type(instance)._properties.items():
@@ -747,7 +744,6 @@ class Function(Node):
         # Now add the properties if there are any
 
         if properties is not None:
-
             self._properties: Optional[dict[str, FunctionProperty]] = dict()
 
             for child_name, child in properties.items():
@@ -893,7 +889,6 @@ class Function(Node):
             # their path
 
             if self._external_functions:
-
                 data["external_functions"] = dict()
 
                 for k, v in self._external_functions.items():
@@ -1143,8 +1138,9 @@ class Function(Node):
         parameters, explicitly provided as part of the parameter_specification
         keywords.
 
-        :param *args: :param **parameter_specification:
-        :return:
+        :param args: positional coordinates
+        :param parameter_specification: parameter names and values
+        :return: evaluated function values
         """
 
         # Set the parameters to the provided values
@@ -1410,8 +1406,7 @@ class Function1D(Function):
                 b = b.to_value(self._x_unit)
             except Exception as e:
                 raise ValueError(
-                    "You integral boundary unit must be converatble to "
-                    f"{self._x_unit}."
+                    f"You integral boundary unit must be converatble to {self._x_unit}."
                 ) from e
             return self.integral(a, b, *args, **kwargs) * self._y_unit * self._x_unit
 
@@ -1419,8 +1414,7 @@ class Function1D(Function):
             not isinstance(a, u.Quantity) and isinstance(b, u.Quantity)
         ):
             raise TypeError(
-                "a and b must either be astropy Quantities or floats. "
-                "You can not mix."
+                "a and b must either be astropy Quantities or floats. You can not mix."
             )
         else:
             return self.integral(a, b, *args, **kwargs)
@@ -1544,8 +1538,8 @@ class Function2D(Function):
         # microseconds or so), so we perform this transformation only when strictly
         # required
 
-        if not type(x) is type(y):
-            if type(x) in [float, int, str] or type(y) is [float, int, str]:
+        if type(x) is not type(y):
+            if type(x) in [float, int, str] or type(y) in [float, int, str]:
                 x_type = type(x)
                 y_type = type(y)
                 try:
@@ -1716,9 +1710,9 @@ class Function3D(Function):
         # microseconds or so), so we perform this transformation only when strictly
         # required
 
-        assert type(x) is type(y) and type(y) is type(
-            z
-        ), "You have to use the same type for x, y and z"
+        assert type(x) is type(y) and type(y) is type(z), (
+            "You have to use the same type for x, y and z"
+        )
 
         if isinstance(x, np.ndarray):
             # We have an array as input
@@ -2099,13 +2093,13 @@ class CompositeFunction(Function):
         self._np_operator = np_operator
 
         if np_operator == "compose":
-            assert hasattr(
-                self._f2, "evaluate"
-            ), "Second member of .of cannot be a scalar"
+            assert hasattr(self._f2, "evaluate"), (
+                "Second member of .of cannot be a scalar"
+            )
 
-            assert (
-                self._f1.n_dim == 1 and self._f2.n_dim == 1
-            ), "Can only compose with .of functions of 1 variable"
+            assert self._f1.n_dim == 1 and self._f2.n_dim == 1, (
+                "Can only compose with .of functions of 1 variable"
+            )
 
             self.evaluate = _cf_evaluate_func_of_func
 
@@ -2164,11 +2158,9 @@ class CompositeFunction(Function):
                     flag = True
 
             if flag:
-
                 data["external_functions"] = dict()
 
                 for i, function in enumerate(self._functions):
-
                     this_function = dict()
 
                     for k, v in function.external_functions.items():

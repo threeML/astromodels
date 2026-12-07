@@ -30,27 +30,21 @@ from astromodels.sources.particle_source import ParticleSource
 from astromodels.sources.point_source import PointSource
 
 try:
-
     from astromodels.xspec import XS_phabs, XS_powerlaw
 
 except ImportError:
-
     has_xspec = False
 
 else:
-
     has_xspec = True
 
 try:
-
     from astromodels.functions import EBLattenuation
 
 except ImportError:
-
     has_ebl = False
 
 else:
-
     has_ebl = True
 
 from astromodels.functions.function import _known_functions
@@ -70,7 +64,6 @@ def test_constructor():
 
     # This should throw as we are using Powerlaw instead of Powerlaw()
     with pytest.raises(TypeError):
-
         _ = PointSource("my_source", ra, dec, Powerlaw)
 
     # Init with RA, Dec
@@ -121,7 +114,6 @@ def test_constructor():
     assert np.all(point_source3.spectrum.component2([1, 2, 3]) == po2([1, 2, 3]))
 
     with pytest.raises(AssertionError):
-
         # Illegal RA
 
         _ = PointSource("test", 720.0, -15.0, components=[c1, c2])
@@ -173,7 +165,6 @@ def test_call_with_units(tmp_path):
     assert result.ndim == 0
 
     with pytest.raises(AssertionError):
-
         # This raises because the units of the function have not been set up
 
         _ = po(1.0 * u.keV)
@@ -193,31 +184,25 @@ def test_call_with_units(tmp_path):
     def test_one(class_type):
 
         if class_type == _ComplexTestFunction:
-
             instance = class_type(file_name="test.txt")
 
         else:
-
             instance = class_type()
 
         if not instance.is_prior and not instance.name == "GenericFunction":
-
             # if we have fixed x_units then we will use those
             # in the test
 
             if instance.has_fixed_units():
-
                 x_unit_to_use = instance.fixed_units[0]
 
             else:
-
                 x_unit_to_use = u.keV
 
             # Use the function as a spectrum
             ps = PointSource("test", 0, 0, instance)
 
             if instance.name in ["Synchrotron", "_ComplexTestFunction"]:
-
                 # we should not do it this way
 
                 p = Powerlaw()
@@ -263,11 +248,9 @@ def test_call_with_units(tmp_path):
             assert np.all(new_result == result)
 
         else:
-
             print("Skipping prior function")
 
     for key in _known_functions:
-
         this_function = _known_functions[key]
 
         # Test only the power law of XSpec, which is the only one we know we can test
@@ -278,26 +261,22 @@ def test_call_with_units(tmp_path):
             and key != "XS_powerlaw"
             or (key in _multiplicative_models)
         ):
-
             # An XSpec model. Test it only if it's a power law (the others might need
             # other parameters during initialization)
 
             continue
 
         if key.find("TemplateModel") == 0:
-
             # The TemplateModel function has its own test
 
             continue
 
         if key.find("Synchrotron") == 0:
-
             # Naima Synchtron function should have its own test
 
             continue
 
         if this_function._n_dim == 1:
-
             print("testing %s ..." % key)
 
             test_one(_known_functions[key])
@@ -349,7 +328,6 @@ def test_call_with_composite_function_with_units():
     # test the absorption models
 
     if has_abs_models:
-
         spectrum = PhAbs() * Powerlaw()
 
         one_test(spectrum)
@@ -363,7 +341,6 @@ def test_call_with_composite_function_with_units():
         one_test(spectrum)
 
     if has_xspec:
-
         spectrum = XS_phabs() * Powerlaw()
 
         one_test(spectrum)
@@ -385,7 +362,6 @@ def test_call_with_composite_function_with_units():
         one_test(spectrum)
 
     if has_ebl:
-
         spectrum = Powerlaw() * EBLattenuation()
 
         one_test(spectrum)

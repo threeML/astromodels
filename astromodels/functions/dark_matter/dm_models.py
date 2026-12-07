@@ -129,7 +129,6 @@ class DMFitFunction(Function1D, metaclass=FunctionMeta):
         )
 
         if self.mass.value > 10000:
-
             log.warning(
                 "Warning: DMFitFunction only appropriate for masses <= 10 TeV "
                 "To model DM from 2 GeV < mass < 1 PeV use DMSpectra"
@@ -173,12 +172,10 @@ class DMFitFunction(Function1D, metaclass=FunctionMeta):
     def evaluate(self, x, mass, channel, sigmav, J):
 
         if isinstance(x, astropy_units.Quantity):
-
             # We need to convert to GeV
             xx = x.to(astropy_units.GeV)
 
         else:
-
             # We can assume that the input is in keV
 
             keVtoGeV = 1e-6
@@ -427,12 +424,10 @@ class DMSpectra(Function1D, metaclass=FunctionMeta):
     def evaluate(self, x, mass, channel, sigmav, J):
 
         if isinstance(x, astropy_units.Quantity):
-
             # We need to convert to GeV
             xx = x.to(astropy_units.MeV)
 
         else:
-
             # We can assume that the input is in keV
 
             keVtoGeV = 1e-6
