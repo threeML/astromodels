@@ -1544,8 +1544,8 @@ class Function2D(Function):
         # microseconds or so), so we perform this transformation only when strictly
         # required
 
-        if not type(x) is type(y):
-            if type(x) in [float, int, str] or type(y) is [float, int, str]:
+        if type(x) is not type(y):
+            if type(x) in [float, int, str] or type(y) in [float, int, str]:
                 x_type = type(x)
                 y_type = type(y)
                 try:
