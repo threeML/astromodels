@@ -2177,7 +2177,9 @@ class CompositeFunction(Function):
         integrand = self
         if with_units:
             if x_unit is None:
-                raise ValueError("Set the function units before integrating quantities.")
+                raise ValueError(
+                    "Set the function units before integrating quantities."
+                )
             x_unit = u.Unit(x_unit)
             y_unit = None
 
