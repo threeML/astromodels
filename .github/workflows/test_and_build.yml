@@ -48,19 +48,19 @@ jobs:
                   python-version: ${{ matrix.python-version }}
             - name: Install dependencies
               run: |
-                  if [[ ${{ matrix.os }} == "macos-15-intel" ]]; then
-                    brew install llvm
-                    echo 'export PATH="/usr/local/opt/llvm/bin:$PATH"' >> /Users/runner/.bash_profile
-                    export LDFLAGS="-L/usr/local/opt/llvm/lib"
-                    export CPPFLAGS="-I/usr/local/opt/llvm/include"
-                    export CMAKE_PREFIX_PATH="/usr/local/opt/llvm"
-                  fi
+                if [[ "${{ matrix.os }}" == "macos-15-intel" ]]; then
+                  brew install --overwrite python@3.15
+                  brew install llvm
+                  export PATH="/usr/local/opt/llvm/bin:$PATH"
+                  export LDFLAGS="-L/usr/local/opt/llvm/lib"
+                  export CPPFLAGS="-I/usr/local/opt/llvm/include"
+                  export CMAKE_PREFIX_PATH="/usr/local/opt/llvm"
+                fi
 
-                  python -m pip install --upgrade pip wheel
-                  pip install --upgrade flake8 coverage pytest-cov cython pytest-xdist
-                  pip install mhealpy
-                  
-                  pip install -e .
+                python -m pip install --upgrade pip wheel
+                python -m pip install --upgrade flake8 coverage pytest-cov cython pytest-xdist
+                python -m pip install mhealpy
+                python -m pip install -e .
 
             - name: Lint with flake8
               run: |
