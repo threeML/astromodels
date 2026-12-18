@@ -99,3 +99,34 @@ def test_quantities():
         _ = line.integrate(1 * u.keV, 1 * u.m)
     with pytest.raises(TypeError):
         _ = line.integrate(1 * u.keV, 1)
+
+
+def test_composite_integration():
+    composite = (Line() + Line()) ** 2
+    assert composite.integral_numerical_error is None
+    assert np.isclose(composite.integrate(0, 1, epsabs=1e-10), 4 / 3)
+    assert np.isscalar(composite.integral_numerical_error)
+
+    lower = np.array([[0.0], [2.0]])
+    upper = np.array([1.0, 2.0])
+    expected = (4 / 3) * np.array([[1.0, 8.0], [-7.0, 0.0]])
+    assert np.allclose(composite.integrate(lower, upper), expected)
+    assert composite.integral_numerical_error.shape == expected.shape
+
+
+def test_composite_integration_with_quantities():
+    composite = Line() ** 2
+    composite.set_units(u.keV, u.cm)
+
+    result = composite.integrate(0 * u.keV, 1000 * u.eV)
+    assert result.unit == u.cm**2 * u.keV
+    assert np.isclose(result.value, 1 / 3)
+
+    empty = composite.integrate(np.empty(0) * u.keV, 1 * u.keV)
+    assert empty.shape == (0,)
+    assert empty.unit == result.unit
+
+    with pytest.raises(ValueError):
+        composite.integrate(0 * u.keV, 1 * u.m)
+    with pytest.raises(TypeError):
+        composite.integrate(0, 1 * u.keV)
