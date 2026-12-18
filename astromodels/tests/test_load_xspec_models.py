@@ -5,7 +5,7 @@ import astropy.units as u
 import numpy as np
 import pytest
 
-from astromodels import Model, PointSource, clone_model, load_model
+from astromodels import Model, PointSource, Powerlaw, clone_model, load_model
 
 try:
 
@@ -121,3 +121,12 @@ def test_xspec_evaluation_and_integration():
     model.set_units(u.MeV, u.keV**-1 * u.cm**-2 * u.s**-1)
     flux = model.integrate(1.0 * u.keV, 0.002 * u.MeV)
     assert flux.to_value(u.cm**-2 * u.s**-1) == pytest.approx(1.5)
+
+
+@skip_if_xspec_is_not_available
+def test_xspec_nested_combinations():
+    with pytest.warns(UserWarning, match=r"XSPEC model types add \* add"):
+        XS_powerlaw() * (2 * XS_bbody())
+    with pytest.warns(UserWarning, match=r"XSPEC model types mul \+ mul"):
+        (XS_phabs() * XS_phabs()) + XS_phabs()
+    assert np.isfinite((XS_phabs() * (XS_powerlaw() + Powerlaw()))(1.0))
