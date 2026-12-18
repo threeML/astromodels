@@ -70,7 +70,7 @@ static bool is_latest(const std::string &value)
 
 template <const std::string &getfunc(),
           void setfunc(const std::string&)>
-static void set_if_latest(const std::map<std::string, std::string> versionMap,
+static void set_if_latest(const std::map<std::string, std::string>& versionMap,
                           const std::string &key,
                           const std::string &def)
 {
@@ -147,11 +147,12 @@ static void validateVersions()
   // the lines are expected to be
   //    <key>_VERSION: <version_str>
   //
-  const std::string versionPath(FunctionUtility::modelDataPath() +
-				"latest.txt");
   std::map<std::string, std::string> versionMap;
-
-  std::ifstream versionFile(versionPath.c_str());
+  std::ifstream versionFile(FunctionUtility::modelDataPath() + "latest.txt");
+  if (!versionFile) {
+    // XSPEC 13 installs latest.txt with the manager files even without model data.
+    versionFile.open(FunctionUtility::managerPath() + "/latest.txt");
+  }
   if (versionFile) {
     const std::string suffix = "_VERSION:";
     std::string lKey, lVersion;
@@ -249,6 +250,11 @@ static int _sherpa_init_xspec_library()
   FunctionUtility::setH0( 70.0 );
   FunctionUtility::setq0( 0.0 );
   FunctionUtility::setlambda0( 0.73 );
+
+  const char* modelDataDir = getenv("MDATADIR");
+  if (modelDataDir && *modelDataDir) {
+    FunctionUtility::modelDataPath(modelDataDir);
+  }
 
   // Convert "latest" version numbers. Ideally this would only be done
   // if XSPEC 12.15.1 or later were in use, but users can have a XSPEC
