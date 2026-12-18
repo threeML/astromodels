@@ -153,9 +153,10 @@ static void create_grid(const sherpa::Array<CType, ArrayType> &xlo,
   std::vector<CType> gaps_edges;
 
   int nelem = int( xlo.get_size() );
-  if ( nelem < 2 ) {
+  if ( nelem < (xhi ? 1 : 2) ) {
     std::ostringstream err;
-    err << "input array must have at least 2 elements, found " << nelem;
+    err << "input must describe at least one energy bin, found " << nelem
+        << " lower edges";
     throw TypeError(err.str());
   }
 
@@ -1032,24 +1033,15 @@ PyObject* xspectablemodel( PyObject* self, PyObject* args, PyObject *kwds )
 } } } /* namespace xspec, namespace astro, namespace sherpa */
 
 
-// Fortran models
-//
-#define XSPECMODELFCT(name, npars) \
-   KWSPEC(name, (sherpa::astro::xspec::xspecmodelfct< npars, name##_ >))
-
-#define XSPECMODELFCT_CON_F77(name, npars) \
-   KWSPEC(name, (sherpa::astro::xspec::xspecmodelfct_con_f77< npars, name##_ >))
-
-// C/C++ models
-//
-#define XSPECMODELFCT_DBL(name, npars) \
-   KWSPEC(name, (sherpa::astro::xspec::xspecmodelfct_dbl< npars, name##_ >))
-
-#define XSPECMODELFCT_C(name, npars) \
-   KWSPEC(name, (sherpa::astro::xspec::xspecmodelfct_C< npars, name >))
-
-#define XSPECMODELFCT_CON(name, npars) \
-   KWSPEC(name, (sherpa::astro::xspec::xspecmodelfct_con< npars, name >))
+#define XSPEC_WRAPPER_F77 xspecmodelfct
+#define XSPEC_WRAPPER_DBL xspecmodelfct_dbl
+#define XSPEC_WRAPPER_C xspecmodelfct_C
+#define XSPEC_WRAPPER_CON xspecmodelfct_con
+#define XSPEC_WRAPPER_CON_F77 xspecmodelfct_con_f77
+#define XSPEC_BIND(name, wrapper, npars, symbol) \
+  {name, (PyCFunction)(void (*)(void)) \
+     (sherpa::astro::xspec::XSPEC_WRAPPER_##wrapper<npars, symbol>), \
+     METH_VARARGS | METH_KEYWORDS, NULL}
 
 
 #endif /* __sherpa_astro_xspec_extension_hh__ */
