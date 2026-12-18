@@ -1,20 +1,18 @@
+import pickle
 from pathlib import Path
-import os
-import logging
 
 import astropy.units as u
+import numpy as np
 import pytest
 
-from astromodels import Model, PointSource, clone_model, load_model
+from astromodels import Model, PointSource, Powerlaw, clone_model, load_model
 
 try:
 
-    from astromodels.xspec import XS_bbody, XS_phabs, XS_powerlaw
+    from astromodels.xspec import XS_bbody, XS_phabs, XS_powerlaw, _xspec
     from astromodels.xspec.factory import (
         find_model_dat,
         get_models,
-        generate_xs_model_file,
-        xspec_model_factory,
     )
 
 except (ImportError, ModuleNotFoundError):
@@ -25,7 +23,6 @@ else:
 
     has_XSPEC = True
 
-log = logging.getLogger(__name__)
 # This defines a decorator which can be applied to single tests to
 # skip them if the condition is not met
 skip_if_xspec_is_not_available = pytest.mark.skipif(
@@ -35,12 +32,11 @@ skip_if_xspec_is_not_available = pytest.mark.skipif(
 
 @skip_if_xspec_is_not_available
 def test_xspec_load():
-
-    # no need to do anything really
     s = XS_phabs() * XS_powerlaw() + XS_bbody()
-    print(s(1.0))
+    expected = s(1.0)
+    assert np.isfinite(expected)
     s.set_units(u.keV, 1 / (u.keV * u.cm**2 * u.s))
-    print(s(1.0 * u.keV))
+    assert s(1.0 * u.keV).value == pytest.approx(expected)
 
 
 @skip_if_xspec_is_not_available
@@ -66,15 +62,23 @@ def test_xspec_saving(tmp_path):
 
 
 @skip_if_xspec_is_not_available
-def test_find_model_dat():
+def test_xspec_legacy_pickle(monkeypatch):
+    with monkeypatch.context() as legacy:
+        legacy.setattr(XS_powerlaw, "__module__", "XS_powerlaw")
+        serialized = pickle.dumps(XS_powerlaw(phoindex=2, norm=3))
+    restored = pickle.loads(serialized)
+    assert isinstance(restored, XS_powerlaw)
+    assert restored(2.0) == pytest.approx(0.75)
+
+
+@skip_if_xspec_is_not_available
+def test_find_model_dat(monkeypatch):
     model_dat_path = find_model_dat()
     assert Path(model_dat_path).is_file(), "model.dat file path is not a file"
 
-    headas_env = os.environ.get("HEADAS")
-    os.environ.update({"HEADAS": "/"})  # set HEADAS to root dir
+    monkeypatch.setenv("HEADAS", "/")
     with pytest.raises(FileNotFoundError):
         find_model_dat()
-    os.environ.update({"HEADAS": headas_env})
 
 
 @skip_if_xspec_is_not_available
@@ -91,74 +95,38 @@ def test_get_models():
 
 
 @skip_if_xspec_is_not_available
-def test_xspec_model_factory(monkeypatch):
-    # first test the cutoff:
-    with open("XS_agauss_factory.py", "w+") as f:
-        f.write("# dummy_file")
+def test_generated_bindings():
+    from astromodels import xspec
+    from astromodels.xspec._catalog import model_header
 
-    model_definitions = get_models(find_model_dat())
-
-    monkeypatch.setattr(os.path, "getctime", lambda _: 500)
-    monkeypatch.setattr("astromodels.xspec.factory.get_user_data_path", lambda: "")
-
-    xspec_model_factory(
-        "agauss_factory",
-        "C_agauss",
-        "add",
-        model_definitions[("agauss", "C_agauss", "add")],
-    )
-    with open("XS_agauss_factory.py", "r") as f:
-        cont = f.read()
-
-    if cont == "# dummy_file":
-        raise AssertionError("File was not overridden\n" + cont)
-    os.remove("XS_agauss_factory.py")
-
-    monkeypatch.undo()
-    # now lets test the non-overriding version
-    with open("XS_agauss_factory.py", "w+") as f:
-        f.write("# dummy_file")
-
-    # still need that
-    monkeypatch.setattr("astromodels.xspec.factory.get_user_data_path", lambda: "")
-
-    xspec_model_factory(
-        "agauss_factory",
-        "C_agauss",
-        "add",
-        model_definitions[("agauss", "C_agauss", "add")],
-    )
-    with open("XS_agauss_factory.py", "r") as f:
-        cont = f.read()
-
-    if cont != "# dummy_file":
-        raise AssertionError("File was overridden\n" + cont)
-
-    os.remove("XS_agauss_factory.py")
-
-    # and the create from scratch
-    xspec_model_factory(
-        "agauss_factory",
-        "C_agauss",
-        "add",
-        model_definitions[("agauss", "C_agauss", "add")],
-    )
-    os.remove("XS_agauss_factory.py")
+    for line in _xspec.get_model_catalog().splitlines():
+        header = model_header(line)
+        if header is None:
+            continue
+        name, _, _, kind, per_spectrum = header
+        supported = not per_spectrum and kind in {"add", "mul"}
+        assert hasattr(xspec, f"XS_{name}") == supported
 
 
 @skip_if_xspec_is_not_available
-def test_generate_xs_model_file():
-    with pytest.raises(AssertionError):
-        generate_xs_model_file("empty", "test_model", "test_model", "con", {})
-    # get the actual model definitions
-    model_definitions = get_models(find_model_dat())
-
-    # create a temporary agauss file
-    generate_xs_model_file(
-        "test_agauss.py",
-        "agauss",
-        "C_agauss",
-        "add",
-        model_definitions[("agauss", "C_agauss", "add")],
+def test_xspec_evaluation_and_integration():
+    model = XS_powerlaw(phoindex=2, norm=3)
+    energies = np.array([4.0, 1.0, 1.0, 2.0])
+    np.testing.assert_allclose(model(energies), 3 / energies**2, rtol=1e-8)
+    assert model.integral(1.0, 2.0) == pytest.approx(1.5)
+    assert model.integral(2.0, 1.0) == pytest.approx(-1.5)
+    np.testing.assert_allclose(
+        model.integral([2.0, 1.0, 4.0], [4.0, 4.0, 4.0]), [0.75, 2.25, 0.0]
     )
-    os.remove("test_agauss.py")
+    model.set_units(u.MeV, u.keV**-1 * u.cm**-2 * u.s**-1)
+    flux = model.integrate(1.0 * u.keV, 0.002 * u.MeV)
+    assert flux.to_value(u.cm**-2 * u.s**-1) == pytest.approx(1.5)
+
+
+@skip_if_xspec_is_not_available
+def test_xspec_nested_combinations():
+    with pytest.warns(UserWarning, match=r"XSPEC model types add \* add"):
+        XS_powerlaw() * (2 * XS_bbody())
+    with pytest.warns(UserWarning, match=r"XSPEC model types mul \+ mul"):
+        (XS_phabs() * XS_phabs()) + XS_phabs()
+    assert np.isfinite((XS_phabs() * (XS_powerlaw() + Powerlaw()))(1.0))

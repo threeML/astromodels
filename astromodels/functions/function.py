@@ -8,6 +8,7 @@ import os
 import re
 import textwrap
 import uuid
+import warnings
 from operator import attrgetter
 from typing import Optional
 
@@ -1851,6 +1852,9 @@ class CompositeFunction(Function):
         self._requested_y_unit = None
 
         self._operation = operation
+        self._xspec_kind = self._check_xspec_operation(
+            operation, function_or_scalar_1, function_or_scalar_2
+        )
 
         # Set the new __call__ according to the type of the elements in the expression
         self._decide_evaluate_type()
@@ -2142,6 +2146,32 @@ class CompositeFunction(Function):
     def functions(self):
         "A list containing the function used to build this composite function"
         return self._functions
+
+    @staticmethod
+    def _check_xspec_operation(operation, left, right):
+        if operation not in {"+", "-", "*", "/"}:
+            return None
+        left_kind = getattr(left, "_xspec_kind", None)
+        right_kind = getattr(right, "_xspec_kind", None)
+        if not isinstance(left, Function):
+            return right_kind
+        if not isinstance(right, Function):
+            return left_kind
+        if left_kind is None or right_kind is None:
+            return None
+        if operation in {"+", "-"}:
+            invalid = "mul" in (left_kind, right_kind)
+        else:
+            invalid = left_kind == right_kind == "add"
+        if invalid:
+            warnings.warn(
+                f"XSPEC model types {left_kind} {operation} {right_kind} "
+                "do not form a physical spectrum.",
+                UserWarning,
+                stacklevel=4,
+            )
+            return None
+        return "add" if "add" in (left_kind, right_kind) else "mul"
 
     def evaluate(self):  # pragma: no cover
         raise NotImplementedError(

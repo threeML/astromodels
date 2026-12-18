@@ -72,9 +72,9 @@ jobs:
                   export PATH="$LLVM_PREFIX/bin:$PATH"
                   export CMAKE_PREFIX_PATH="$LLVM_PREFIX"
                   # llvmlite 0.50 builds against LLVM 22; newer releases may require a different major.
-                  python -m pip install -e . "llvmlite==0.50.0" "numba==0.68.1"
+                  SKIP_XSPEC=1 python -m pip install -e . "llvmlite==0.50.0" "numba==0.68.1"
                 else
-                  python -m pip install -e .
+                  SKIP_XSPEC=1 python -m pip install -e .
                 fi
 
             - name: Lint with flake8
@@ -196,8 +196,15 @@ jobs:
                 echo $LD_LIBRARY_PATH
                 #ls $CONDA_PREFIX/lib/libwcs*
                 ls $CONDA_PREFIX/heasoft/lib/libwcs*
-                # also creates us all the models -- needed for the parallelized tests
-                python -c "from astromodels.xspec import *"
+                python -c "from astromodels.xspec import XS_bbody, XS_phabs, XS_powerlaw"
+
+            - name: Test selective XSPEC model-data download
+              if: ${{ matrix.os == 'ubuntu-latest' && matrix.env-file == 'ci/environment_heasoft.yml' && matrix.python-version == '3.13' }}
+              shell: bash -l {0}
+              run: |
+                export MDATADIR="$(mktemp -d)"
+                TEST_XSPEC_MODEL_DOWNLOAD=1 python -m pytest -q \
+                  astromodels/tests/test_xspec_model_data.py -k heasarc
 
             - name: Test astromodels
               shell: bash -l {0}

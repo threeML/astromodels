@@ -86,12 +86,10 @@ conda create -n <name_of_your_environment>
 conda activate <name_of_your_environment>
 ```
 
-and then install `XSPEC`. You also might want the `xspec-data` package, please check 
-with the official manual.
+and then install `XSPEC`.
 
 ```bash
-conda install -c https://heasarc.gsfc.nasa.gov/FTP/sofware/conda -c conda-forge xspec
-conda install -c https://heasarc.gsfc.nasa.gov/FTP/sofware/conda -c conda-forge xspec-data # optional
+conda install -c https://heasarc.gsfc.nasa.gov/FTP/software/conda -c conda-forge xspec
 ```
 
 Install `astromodels` using either `conda` or `pip`
@@ -103,13 +101,22 @@ and finally test it by importing all the models
 python -c "from astromodels.xspec import *"
 ```
 
-This last step will build all the models and save it to your disk, usually on 
-`$HOME/.astromodels/data`. You can also get this path by running 
-```bash
-python -c "from astromodels.utils.file_utils import get_user_data_path; print(get_user_data_path())"
+XSPEC 13 distributes [auxiliary model data](https://heasarc.gsfc.nasa.gov/docs/software/xspec/modeldata.html)
+separately. To check for and download only the files for a model or composite
+expression:
+
+```python
+from astromodels.xspec import XS_meka, ensure_model_data
+
+model = XS_meka()
+print(ensure_model_data(model))          # missing paths and sizes; no network
+ensure_model_data(model, dry_run=False)  # download and verify missing files
 ```
 
-Please note that `XSEPC` support for Linux arm64 is not possible, as there is currently
+Set `MDATADIR` before importing `astromodels.xspec` to use a writable directory
+outside the HEASoft installation.
+
+Please note that `XSPEC` support for Linux arm64 is not possible, as there is currently
 no `conda` `XSPEC` package for that architecture available.
 You *might* get it to work by building and installing `XSPEC` from source and then
 installing `astromodels` via `pip`.

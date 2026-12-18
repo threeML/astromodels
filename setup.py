@@ -5,8 +5,10 @@ import glob
 import json
 import os
 import re
+import runpy
 import subprocess
 import sys
+from pathlib import Path
 
 from packaging import version as packaging_version
 from setuptools import Extension, setup
@@ -63,6 +65,16 @@ class My_build_ext(_build_ext):
         # On macOS, fix library references for libraries in extra_objects
         if sys.platform.lower().find("darwin") >= 0:
             self._fix_macos_library_references()
+
+    def build_extension(self, ext):
+        if ext.name == "astromodels.xspec._xspec":
+            out = Path(self.build_temp).resolve() / "xspec"
+            catalog = runpy.run_path("astromodels/xspec/_catalog.py")
+            model_dat = catalog["find_model_dat"](ext.headas_root)
+            catalog["build_catalog"](model_dat, out)
+            ext.include_dirs.insert(0, str(out))
+            ext.depends.extend(str(path) for path in out.glob("*.hh"))
+        super().build_extension(ext)
 
     def _fix_macos_library_references(self):
         """Fix install_name references for libraries without symlinks on macOS"""
@@ -235,7 +247,7 @@ def find_library(library_root, additional_places=None):
 
         if additional_places is not None:
 
-            possible_locations.extend(additional_places)
+            possible_locations[:0] = additional_places
 
         # Now look into the search paths
 
@@ -453,34 +465,22 @@ def setup_xspec():
     msg += "contact the support team"
     print(msg)
 
-    xspec_version = get_xspec_conda_version()
+    xspec_version = os.environ.get("ASTRO_XSPEC_VERSION") or get_xspec_conda_version()
 
     if xspec_version is not None:
 
-        print("Found XSPEC version %s in Conda" % xspec_version)
+        print("Using XSPEC version %s" % xspec_version)
 
     else:
 
         print("No XSPEC installation found in Conda")
         print("Xspec was likely compiled from source.")
 
-        xspec_version = os.environ.get("ASTRO_XSPEC_VERSION")
-
-        if xspec_version is None:
-            print("WARN: You have not specified an XSPEC version with the ")
-            print("WARN: environment variable ASTRO_XSPEC_VERSION")
-            print(f"WARN: we will assume you have {_default_xspec_version}")
-            print(
-                "If you are using a different version of XSPEC, please set"
-                " the environment variable ASTRO_XSPEC_VERSION to the "
-                "version of XSPEC you are using"
-            )
-
-            xspec_version = _default_xspec_version
-
-        else:
-
-            print(f"You have specified the XSPEC version {xspec_version}")
+        print(
+            f"Assuming XSPEC {_default_xspec_version}. "
+            "Override with ASTRO_XSPEC_VERSION."
+        )
+        xspec_version = _default_xspec_version
 
     xspec_version = packaging_version.Version(xspec_version)
 
@@ -611,12 +611,12 @@ def setup_xspec():
 
         print("You have set XSPEC_INC_PATH=%s" % xspec_headers_path)
 
-        header_paths.append(xspec_headers_path)
+        header_paths.insert(0, xspec_headers_path)
 
     # Remove duplicates from library_dirs and header_paths
 
-    library_dirs = list(set(library_dirs))
-    header_paths = list(set(header_paths))
+    library_dirs = list(dict.fromkeys(library_dirs))
+    header_paths = list(dict.fromkeys(header_paths))
 
     print("header paths:")
     for h in header_paths:
@@ -642,6 +642,7 @@ def setup_xspec():
         ),
     ]
 
+    ext_modules_configuration[0].headas_root = headas_root
     return ext_modules_configuration
 
 

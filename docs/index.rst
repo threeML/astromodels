@@ -61,13 +61,9 @@ astropy.modeling and the modeling part of sherpa.
     Support for `xspec-modelsonly` conda package has been discontinued.
     Please use the conda package `xspec` instead.
 
-    In `astromodels` 2.5.1 the internal logic for the normalization parameter 
-    for XSPEC additive models has changed to be consistent with `sherpa` and
-    support XSPEC 12.15.1. This means that XS model files in the user data
-    folder (usually `~/.astromodels/data/`) need to be regenerated. This should
-    be automatically taken care of and transparent to the users, but in case of 
-    errors, please remove these files manually and try to import XSPEC models 
-    again to trigger the new generation.
+    The built-in XSPEC model bindings are generated at build time from the
+    installed XSPEC model catalog. When using XSPEC 13, download auxiliary model
+    data separately as described in the installation guide.
 
 Contents:
 =========
