@@ -1165,6 +1165,37 @@ class Function(Node):
         raise NotImplementedError("You have to implement this")
 
 
+def _integration_bounds(a, b, x_unit):
+    if isinstance(a, u.Quantity) != isinstance(b, u.Quantity):
+        raise TypeError("Integration bounds must both be quantities or both unitless.")
+
+    if isinstance(a, u.Quantity):
+        try:
+            return a.to_value(x_unit), b.to_value(x_unit)
+        except u.UnitsError as e:
+            raise ValueError(
+                f"Integration bounds must be convertible to {x_unit}."
+            ) from e
+
+    return a, b
+
+
+def _integrate_quadrature(integrand, a, b, *args, **kwargs):
+    if np.ndim(a) == 0 and np.ndim(b) == 0:
+        return quad(integrand, a, b, *args, **kwargs)[:2]
+
+    lower, upper = np.broadcast_arrays(a, b)
+    integral = np.empty(lower.shape, dtype=float)
+    errors = np.empty(lower.shape, dtype=float)
+
+    for index in np.ndindex(lower.shape):
+        integral[index], errors[index] = quad(
+            integrand, lower[index], upper[index], *args, **kwargs
+        )[:2]
+
+    return integral, errors
+
+
 class Function1D(Function):
     _integral_numerical_error = None
 
@@ -1404,26 +1435,12 @@ class Function1D(Function):
 
         returns: value of integral
         """
-        if isinstance(a, u.Quantity) and isinstance(b, u.Quantity):
-            try:
-                a = a.to_value(self._x_unit)
-                b = b.to_value(self._x_unit)
-            except Exception as e:
-                raise ValueError(
-                    "You integral boundary unit must be converatble to "
-                    f"{self._x_unit}."
-                ) from e
-            return self.integral(a, b, *args, **kwargs) * self._y_unit * self._x_unit
-
-        elif (isinstance(a, u.Quantity) and not isinstance(b, u.Quantity)) or (
-            not isinstance(a, u.Quantity) and isinstance(b, u.Quantity)
-        ):
-            raise TypeError(
-                "a and b must either be astropy Quantities or floats. "
-                "You can not mix."
-            )
-        else:
-            return self.integral(a, b, *args, **kwargs)
+        with_units = isinstance(a, u.Quantity)
+        a, b = _integration_bounds(a, b, self._x_unit)
+        value = self.integral(a, b, *args, **kwargs)
+        if with_units:
+            return value * self._y_unit * self._x_unit
+        return value
 
     def integral(self, a, b, *args, **kwargs):
         """
@@ -1437,21 +1454,9 @@ class Function1D(Function):
         :param kwargs: additional keyword aguments for scipy.integrate.quad
         :type kwargs: dict
         """
-        if np.ndim(a) == 0 and np.ndim(b) == 0:
-            res = quad(self.__call__, a, b, *args, **kwargs)
-            self._integral_numerical_error = res[1]
-            return res[0]
-
-        lower, upper = np.broadcast_arrays(a, b)
-        integral = np.empty(lower.shape, dtype=float)
-        errors = np.empty(lower.shape, dtype=float)
-
-        for index in np.ndindex(lower.shape):
-            res = quad(self.__call__, lower[index], upper[index], *args, **kwargs)
-            integral[index] = res[0]
-            errors[index] = res[1]
-
-        self._integral_numerical_error = errors
+        integral, self._integral_numerical_error = _integrate_quadrature(
+            self.__call__, a, b, *args, **kwargs
+        )
         return integral
 
     @property
@@ -1829,6 +1834,8 @@ def _cf_evaluate_func_of_func(np_operator, f1, f2, *args):
 
 
 class CompositeFunction(Function):
+    _integral_numerical_error = None
+
     def __init__(self, operation, function_or_scalar_1, function_or_scalar_2=None):
         if operation not in _operations:
             log.error("Do not know operation %s" % operation)
@@ -1897,8 +1904,7 @@ class CompositeFunction(Function):
 
         log.debug_node(f"added functions are now {[f.name for f in self._functions]}")
 
-        # Make sure all functions have the same dimension, and store it so that the
-        # property .n_dim of the Function class will work
+        # Make sure all functions have the same dimension.
         self._n_dim = self._functions[0].n_dim
 
         if self._n_dim > 1:
@@ -2069,6 +2075,10 @@ class CompositeFunction(Function):
     def expression(self):
         return self._expression
 
+    @property
+    def n_dim(self) -> int:
+        return self._n_dim
+
     @staticmethod
     def _get_uuid_expression(operation, name_1, name_2=None):
         if name_2 is None:
@@ -2148,6 +2158,52 @@ class CompositeFunction(Function):
     # be forwarded to the inner functions)
 
     fast_call = __call__
+
+    def integrate(self, a, b, *args, **kwargs):
+        """Integrate a 1D expression using SciPy quadrature.
+
+        Bounds may be scalars, broadcastable arrays, or a pair of quantities.
+        Additional arguments are forwarded to ``scipy.integrate.quad``.
+        """
+        if self.n_dim != 1:
+            raise NotImplementedError("Only 1D composite functions can be integrated.")
+
+        with_units = isinstance(a, u.Quantity)
+        x_unit = self._requested_x_unit
+        if with_units and x_unit is None:
+            x_unit = self.functions[0].x_unit
+        a, b = _integration_bounds(a, b, x_unit)
+
+        integrand = self
+        if with_units:
+            if x_unit is None:
+                raise ValueError(
+                    "Set the function units before integrating quantities."
+                )
+            x_unit = u.Unit(x_unit)
+            y_unit = None
+
+            def evaluate_with_units(x):
+                nonlocal y_unit
+                result = u.Quantity(self(x * x_unit))
+                if y_unit is None:
+                    y_unit = result.unit
+                return result.to_value(y_unit)
+
+            integrand = evaluate_with_units
+
+        value, error = _integrate_quadrature(integrand, a, b, *args, **kwargs)
+        if with_units:
+            if y_unit is None:
+                # Empty bounds never call the integrand.
+                integrand(np.empty(0))
+            value = value * y_unit * x_unit
+        self._integral_numerical_error = error
+        return value
+
+    @property
+    def integral_numerical_error(self):
+        return self._integral_numerical_error
 
     # Override the to_dict method of the Node class to add the expression to re-build
     # this composite function
