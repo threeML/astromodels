@@ -113,6 +113,10 @@ print(ensure_model_data(model))          # missing paths and sizes; no network
 ensure_model_data(model, dry_run=False)  # download and verify missing files
 ```
 
+Evaluating a model without its data raises a `FileNotFoundError` which lists the
+missing files. If only some of them are missing, and the parameters decide which ones
+are used, a warning is issued instead.
+
 Set `MDATADIR` before importing `astromodels.xspec` to use a writable directory
 outside the HEASoft installation.
 

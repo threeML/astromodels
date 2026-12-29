@@ -3,6 +3,7 @@
 import csv
 import hashlib
 import re
+import warnings
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import quote
@@ -13,10 +14,54 @@ from ._catalog import model_header
 
 _DATA_URL = "https://heasarc.gsfc.nasa.gov/FTP/software/xspec/spectral/modelData/"
 _APEC_MODELS = {
-    prefix + name
-    for prefix in ("", "b", "t", "bt")
-    for name in ("apec", "vapec", "vvapec")
+    broadening + abundances + temperature + "apec"
+    for broadening in ("", "b")
+    for abundances in ("", "v", "vv")
+    for temperature in ("", "t")
+} | {"nlapec", "rsapec", "rsvapec", "rsvvapec"}
+# Models which read the files of another model without being in the manifest.
+_SHARED_DATA = {
+    "compth": "eqpair",
+    "eqtherm": "eqpair",
+    "hatm": "carbatm",
+    "kerrd": "laor",
+    "laor2": "laor",
+    "vmeka": "meka",
+    **dict.fromkeys(
+        (
+            "c6mekl",
+            "c6pmekl",
+            "c6pvmkl",
+            "c6vmekl",
+            "cemekl",
+            "cevmkl",
+            "mkcflow",
+            "vmcflow",
+        ),
+        "mekal",
+    ),
 }
+# Models which fail or end the process if any file is missing. The names are only used
+# if XSPEC has no manifest (before 13).
+_FILES = {
+    "eqpair": tuple(
+        f"{name}.fits"
+        for name in "azcomp azecomp azntc azpp brem clt2 comp htc ltcz thrm".split()
+    ),
+    "ismabs": ("IsmabsAtomicData.fits",),
+    "kerrdisk": ("kerrtable.fits",),
+    "laor": ("ari.mod",),
+    "meka": tuple(
+        f"{name}.fits"
+        for name in "cafelines conemx ionis karlat linefile recomb".split()
+    ),
+    "xion": ("xiondata.fits",),
+}
+_checked = set()
+
+
+def _needs_nei(name):
+    return name.endswith(("nei", "pshock", "sedov", "equil"))
 
 
 def _version(value):
@@ -84,6 +129,22 @@ def ensure_model_data(models, *, dry_run=True):
             names.add(name.casefold().removeprefix("xs_"))
     if not names:
         return {}
+
+    directory = Path(_xspec.get_xspath_model())
+    missing = {}
+    for filename, (size, checksum) in _select_files(names).items():
+        target = directory / filename
+        if target.is_file() and target.stat().st_size == size:
+            continue
+        missing[target] = size
+        if not dry_run:
+            directory.mkdir(parents=True, exist_ok=True)
+            _download(filename, target, size, checksum)
+    return missing
+
+
+def _select_files(names):
+    """Return the manifest entries of the models as {filename: (size, checksum)}."""
     catalog_names = {
         header[0].casefold()
         for line in _xspec.get_model_catalog().splitlines()
@@ -93,6 +154,8 @@ def ensure_model_data(models, *, dry_run=True):
         raise ValueError(
             f"Unknown XSPEC models: {', '.join(sorted(names - catalog_names))}"
         )
+
+    names = {_SHARED_DATA.get(name, name) for name in names}
 
     manifest = Path(_xspec.get_xspath_manager()) / "modelDataFiles.csv"
     if not manifest.is_file():
@@ -108,7 +171,7 @@ def ensure_model_data(models, *, dry_run=True):
     elif settings.get("APECUSENEI", "").lower() == "yes":
         apec_database = "nei"
     # HEASARC groups the NEI tables under APEC, including for the shock models.
-    needs_nei = any(name.endswith(("nei", "pshock", "sedov")) for name in names)
+    needs_nei = any(map(_needs_nei, names))
     needs_apec = bool(names & _APEC_MODELS)
     needed_databases = {apec_database} if needs_apec else set()
     if needs_nei:
@@ -153,14 +216,86 @@ def ensure_model_data(models, *, dry_run=True):
             f"No compatible XSPEC model files for the configured {databases}"
         )
 
-    directory = Path(_xspec.get_xspath_model())
-    missing = {}
-    for filename, (size, checksum) in selected.items():
-        target = directory / filename
-        if target.is_file() and target.stat().st_size == size:
-            continue
-        missing[target] = size
-        if not dry_run:
-            directory.mkdir(parents=True, exist_ok=True)
-            _download(filename, target, size, checksum)
-    return missing
+    return selected
+
+
+def _files_without_manifest(name):
+    source = _SHARED_DATA.get(name, name)
+    if source in _FILES:
+        return _FILES[source]
+    if _needs_nei(name):
+        version, kinds = _xspec.get_xsversion_nei(), ("nei_comp", "nei_line")
+    elif name in _APEC_MODELS and not {"APECUSENEI", "APECUSESPEX"} & set(
+        _xspec.get_xsxset()
+    ):
+        version, kinds = _xspec.get_xsversion_atomdb(), ("coco", "line")
+    else:
+        return ()
+    if not re.fullmatch(r"[\d.]+", version):
+        # The user selected files by path.
+        return ()
+    return tuple(f"apec_v{version}_{kind}.fits" for kind in kinds)
+
+
+def check_model_data(name):
+    """Raise if a model would run without its data files.
+
+    XSPEC itself crashes the interpreter or silently returns zeros. Warn only if
+    some of the files are available, since the parameters can select among them.
+    """
+    settings = _xspec.get_xsxset()
+    directory = _xspec.get_xspath_model()
+    state = (
+        name,
+        directory,
+        _xspec.get_xsversion_atomdb(),
+        _xspec.get_xsversion_nei(),
+        frozenset(settings.items()),
+    )
+    if state in _checked:
+        return
+    # Settings like NSMAXDIR point a model to files outside the data directory.
+    if any("DIR" in key for key in settings):
+        return
+
+    key = name.casefold()
+    has_manifest = (Path(_xspec.get_xspath_manager()) / "modelDataFiles.csv").is_file()
+    if has_manifest:
+        try:
+            files = _select_files({key})
+        except ValueError:
+            # The manifest does not know the configured database, e.g. a custom one.
+            files = ()
+    else:
+        files = _files_without_manifest(key)
+
+    missing = [file for file in files if not (Path(directory) / file).is_file()]
+    if missing:
+        needs_all = (
+            _needs_nei(key)
+            or key in _APEC_MODELS
+            or _SHARED_DATA.get(key, key) in _FILES
+        )
+        # Only the Sedov models read the ionization balance.
+        required = [
+            file
+            for file in missing
+            if key.endswith("sedov") or not file.endswith("_ionbal.fits")
+        ]
+        message = f"XSPEC model {name} is missing data files in {directory}: "
+        message += ", ".join(missing)
+        if has_manifest:
+            message += (
+                ". Download them with astromodels.xspec.ensure_model_data"
+                f'("{name}", dry_run=False)'
+            )
+        else:
+            message += ". Install the model data of your XSPEC version"
+        if required and (needs_all or len(missing) == len(files)):
+            raise FileNotFoundError(message)
+        warnings.warn(
+            f"{message}. The results can be wrong if the parameters select them.",
+            UserWarning,
+            stacklevel=2,
+        )
+    _checked.add(state)

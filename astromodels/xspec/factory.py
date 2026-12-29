@@ -10,6 +10,7 @@ from astromodels.core.my_yaml import my_yaml
 from astromodels.functions import Function1D, FunctionMeta
 from astromodels.xspec import _xspec
 from astromodels.xspec._catalog import find_model_dat as _find_model_dat, model_header
+from astromodels.xspec.model_data import check_model_data
 
 # This list defines all python protected names (names which variables or attributes
 # should not have)
@@ -361,25 +362,14 @@ def get_models(model_dat_path=None):
 
 
 _FLUX = u.keV**-1 * u.cm**-2 * u.s**-1
-_AVERAGED_MODELS = {
-    "gabs",
-    "expfac",
-    "plabs",
-    "pwab",
-    "spline",
-    "swind1",
-    "xion",
-    "zxipcf",
-    "cabs",
-    "wabs",
-    "zwabs",
-}
 
 
-def _bin_values(model, parameters, low, high):
+def _bin_values(self, parameters, low, high):
     """XSPEC needs ascending, non-overlapping bins in a single call."""
     if not low.size:
         return np.empty(0)
+    check_model_data(self._xspec_name)
+    model = self._model
     if np.any(high[:-1] > low[1:]):
         return np.array([model(parameters, [a], [b])[0] for a, b in zip(low, high)])
     return model(parameters, low, high)
@@ -401,8 +391,9 @@ def _evaluate(self, x, parameters):
     norm = 1
     if additive:
         parameters, norm = parameters[:-1], parameters[-1]
-    half_width = flat / 1e5 if self._average_over_bin else 0
-    values = _bin_values(self._model, parameters, flat - half_width, flat + half_width)
+    # Many multiplicative models are also averages, so no bin may be empty.
+    half_width = flat / 1e5
+    values = _bin_values(self, parameters, flat - half_width, flat + half_width)
     if additive:
         values = values * (norm / (2 * half_width))
     if not ordered:
@@ -440,7 +431,7 @@ def _integral(self, a, b, *args, **kwargs):
     nonzero = order[low_flat[order] != high_flat[order]]
     result = np.zeros(low.shape)
     result.flat[nonzero] = parameters[-1] * _bin_values(
-        self._model, parameters[:-1], low_flat[nonzero], high_flat[nonzero]
+        self, parameters[:-1], low_flat[nonzero], high_flat[nonzero]
     )
     self._integral_numerical_error = None
     return result[()] if low.ndim == 0 else result
@@ -484,7 +475,6 @@ def _make_model(model_name, model_type, definition):
         _xspec_name=model_name,
         _xspec_kind=model_type,
         _model=staticmethod(getattr(_xspec, model_name)),
-        _average_over_bin=additive or model_name in _AVERAGED_MODELS,
         _setup=_setup,
         _set_units=_set_units,
     )
