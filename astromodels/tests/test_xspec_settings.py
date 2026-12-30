@@ -1,12 +1,11 @@
 import pytest
 import numpy as np
-from importlib.util import find_spec
 
-if find_spec("xspec") is None:
+try:
+    from astromodels.xspec.xspec_settings import xspec_abund, xspec_cosmo, xspec_xsect
+except ImportError:
     has_XSPEC = False
 else:
-    from astromodels.xspec.xspec_settings import xspec_abund, xspec_cosmo, xspec_xsect
-
     has_XSPEC = True
 
 
